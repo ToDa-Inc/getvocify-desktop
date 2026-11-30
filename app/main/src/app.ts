@@ -307,6 +307,12 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
   };
 
   const sourceOf = (caller: Caller | null, pages: BrowserPage[]): CallSource | null => callSourceForExe(caller?.appId) ?? CallSource.page(pages.map((p) => p.url));
+  /**
+   * An app on the mic that no list or page names (a dialer, a phone app Vocify does not know): it is a call all the same,
+   * of no known kind. The dashboard needs it: a meeting going on in the calendar is not this call (2026-11-30: a Ringover
+   * call made during a calendar meeting was saved on the meeting's guest).
+   */
+  const someApp = (caller: Caller | null): CallSource | null => (caller ? new CallSource(caller.name?.trim() || "Call app", null) : null);
   // Mac: the page a browser on the microphone shows is what the call is (a Meet tab, a dialer), in any of its windows.
   // A slow or refused read names nothing rather than holding the island back.
   const macCallPage = async (appId: string | null | undefined): Promise<CallSource | null> => {
@@ -372,7 +378,7 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
           void pageReader.read().then((pages) => {
             // A read that outlasts the click on Record still counts: the dashboard attaches it to the recording.
             if (!["call", "starting", "recording", "stopped"].includes(controller.state.mode.kind)) return;
-            const source = sourceOf(caller, pages);
+            const source = sourceOf(caller, pages) ?? someApp(caller);
             dashboard.emit("call:source", source?.json ?? null);
             const urls = callPagesOf(pages, source?.kind === "meeting");
             if (urls.length > 0) dashboard.emit("call:pages", { urls });
@@ -389,7 +395,7 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
             // A read that outlasts the click on Record still counts: the dashboard attaches it to the recording.
             if (!["call", "starting", "recording", "stopped"].includes(controller.state.mode.kind)) return;
             const pageSource = urls.length > 0 ? CallSource.page(urls) : null;
-            const source = callSource ?? pageSource;
+            const source = callSource ?? pageSource ?? someApp(caller);
             dashboard.emit("call:source", source?.json ?? null);
             if (urls.length > 0) dashboard.emit("call:pages", { urls });
           });
@@ -405,7 +411,7 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
           void pageReader.read().then((pages) => {
             if (!["starting", "recording", "stopped"].includes(controller.state.mode.kind)) return;
             const page = native ? null : CallSource.page(pages.map((p) => p.url));
-            if (!native && caller) dashboard.emit("call:source", page?.json ?? null);
+            if (!native && caller) dashboard.emit("call:source", (page ?? someApp(caller))?.json ?? null);
             const urls = callPagesOf(pages, (native ?? page)?.kind === "meeting");
             if (urls.length > 0) dashboard.emit("call:pages", { urls });
           });
@@ -430,10 +436,10 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
             if (page) return dashboard.emit("call:source", page.json);
             // If no known app, try to read the CRM pages in the browser
             return os.crmScreenReader.front().then((app) => {
-              if (!app) return;
+              if (!app) return dashboard.emit("call:source", someApp(caller)?.json ?? null);
               return os.crmScreenReader.read(app as string).then((urls) => {
                 const pageSource = urls && urls.length > 0 ? CallSource.page(urls as string[]) : null;
-                dashboard.emit("call:source", pageSource?.json ?? null);
+                dashboard.emit("call:source", (pageSource ?? someApp(caller))?.json ?? null);
               });
             });
           });

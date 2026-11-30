@@ -163,8 +163,6 @@ export type LiveContact = {
   lines: string[];
   /** The preparation the call runs on (it replaces the type's playbook): its name and goal. */
   prep?: { name: string; goal: string | null } | null;
-  /** A preparation written in the island is being read, or could not be. */
-  prepState?: "creating" | "error" | null;
   /** The current values of the call type's «Campos» for them, as the brain reads them. */
   fields?: { label: string; value: string }[];
 };
@@ -200,8 +198,7 @@ export type LiveAction =
   | { name: "liveRespondTurn"; turnId: string }
   /** What the rep did, for the events log (never changes anything). */
   | { name: "liveEvent"; event: LiveEventKind; id?: string }
-  /** A preparation for this contact, from text the rep pasted or a text file. */
-  | { name: "liveCreatePrep"; text: string };
+  /** A preparation for this contact, from text the rep pasted or a text file. */;
 
 export type LiveEventKind = "open_recap" | "open_steps" | "open_brief" | "marker_shown" | "marker_seen" | "shown";
 

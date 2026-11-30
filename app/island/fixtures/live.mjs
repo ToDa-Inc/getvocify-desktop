@@ -332,7 +332,6 @@ export const sayFixtures = [
   { name: "say-transcript-tab", state: recording(sayView()), steps: [".say-tabs-row .live-tab:nth-child(2)"], expect: { ...SAY, say: { tab: "Transcripción", rows: 0 } } },
   { name: "say-brief", state: recording(sayView()), steps: [".say-contact"], expect: { ...SAY, say: { peek: "brief", who: "Marta Ruiz", prep: null, briefLines: 2 } } },
   { name: "say-brief-prep", state: recording(sayView([], { contact: { ...CONTACT, prep: { name: "Demo consultiva con Acme", goal: "Que Marta ponga fecha con quien decide" }, prepState: null, fields: [{ label: "Number of Employees", value: "63" }, { label: "¿Es decisor?", value: "Influencer (influye, no decide)" }] } })), steps: [".say-contact"], expect: { ...SAY, say: { peek: "brief", who: "Marta Ruiz", prep: "Demo consultiva con Acme", facts: 2, briefLines: 2 } } },
-  { name: "say-brief-compose", state: recording(sayView()), steps: [".say-contact", ".say-who-add"], expect: { ...SAY, say: { peek: "brief", who: "Marta Ruiz" } } },
   // 2026-11-23: with nothing open the last card rests as its first line with the clock; the place never goes empty.
   { name: "say-resting", state: recording(sayView([S_TIMING, { ...S_QUOTE, outcome: "answered" }, { ...S_READ, outcome: "answered" }])), expect: { ...SAY, say: { history: "3", quiet: null } } },
   // Who the recording is with, changed during the call: nobody yet (a chip to choose), and a wrong one (Change in its panel).

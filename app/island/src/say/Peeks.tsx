@@ -10,8 +10,7 @@ import { clockLabel, markKey, type Todo } from "../live/model.ts";
 import { useSay } from "./context.ts";
 import { ContactPicker } from "../ContactPicker.tsx";
 import { MenuRow } from "../FloatMenu.tsx";
-import { FileText, Plus } from "../icons.tsx";
-import { keyboardNow, keyboardOver, releaseKeyboardSoon } from "../keyboard.ts";
+import { FileText } from "../icons.tsx";
 
 /** A question asked for from Pasos is prepared from the call before it shows. When the dashboard has none (or no answer
  * comes in this long), a data item gets the question written from its good answer; a step gets nothing: its playbook
@@ -76,7 +75,6 @@ function Brief() {
   // fixed here, during the call, and the brain reads the right person from then on (Dani, 2026-11-23).
   const pick = state.recordingContact ?? null;
   const [choosing, setChoosing] = useState(false);
-  const [adding, setAdding] = useState(false);
   if (pick && (choosing || !contact)) {
     // Picked, or nobody: the panel closes and the chip at the foot says who it is now.
     const choose = (contactId: string | null) => {
@@ -121,83 +119,32 @@ function Brief() {
           {contact.company && <span className="say-who-org">{contact.company}</span>}
         </div>
         {pick ? <button type="button" className="small-action say-panel-action" title={say.addContactHelp} onClick={() => setChoosing(true)}>{say.changeContact}</button> : null}
-        {!adding && contact.prepState !== "creating" ? (
-          <button type="button" className="say-who-add" title={say.prep.add} aria-label={say.prep.add} onClick={() => setAdding(true)}>
-            <Plus size={9} />
-          </button>
-        ) : null}
       </div>
-      {adding ? (
-        <PrepComposer onDone={() => setAdding(false)} />
-      ) : (
-        <>
-          {contact.prepState === "creating" ? (
-            <div className="say-prep" aria-live="polite"><FileText size={11} /><TypingDots /></div>
-          ) : contact.prep ? (
-            <div className="say-prep" title={contact.prep.goal ?? ""}><FileText size={11} /><span>{contact.prep.name}</span></div>
-          ) : null}
-          {contact.prepState === "error" ? <div className="say-line say-prep-failed">{say.prep.failed}</div> : null}
-          {fields.length > 0 ? (
-            <div className="say-resumen say-who-fields">
-              {fields.map((f) => (
-                <div key={f.label} className="say-fact">
-                  <span className="say-fact-label">{f.label}</span>
-                  <span className="say-fact-value">{f.value}</span>
-                </div>
-              ))}
+      {contact.prep ? (
+        <div className="say-prep" title={contact.prep.goal ?? ""}><FileText size={11} /><span>{contact.prep.name}</span></div>
+      ) : null}
+      {fields.length > 0 ? (
+        <div className="say-resumen say-who-fields">
+          {fields.map((f) => (
+            <div key={f.label} className="say-fact">
+              <span className="say-fact-label">{f.label}</span>
+              <span className="say-fact-value">{f.value}</span>
             </div>
-          ) : null}
-          <div className="say-resumen say-who-before">
-            {contact.first || contact.lines.length === 0 ? (
-              <div className="say-line say-missing">{words.say.firstTime}</div>
-            ) : (
-              contact.lines.map((line) => <div key={line} className="say-line">{line}</div>)
-            )}
-          </div>
-        </>
-      )}
+          ))}
+        </div>
+      ) : null}
+      <div className="say-resumen say-who-before">
+        {contact.first || contact.lines.length === 0 ? (
+          <div className="say-line say-missing">{words.say.firstTime}</div>
+        ) : (
+          contact.lines.map((line) => <div key={line} className="say-line">{line}</div>)
+        )}
+      </div>
     </div>
   );
 }
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
-
-/** A preparation for this contact, pasted or from a text file: the dashboard reads it and the call runs on it. */
-function PrepComposer({ onDone }: { onDone: () => void }) {
-  const { act, words } = useSay();
-  const say = words.say;
-  const [text, setText] = useState("");
-  const picker = useRef<HTMLInputElement>(null);
-  const addFile = async (file: File | undefined) => {
-    if (!file) return;
-    const added = await file.text();
-    setText((current) => (current ? `${current}\n\n` : "") + added);
-  };
-  const load = () => {
-    act({ name: "liveCreatePrep", text });
-    onDone();
-  };
-  return (
-    <div
-      className="say-prep-compose"
-      onMouseEnter={keyboardOver}
-      onMouseDown={keyboardNow}
-      onMouseLeave={releaseKeyboardSoon}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => { e.preventDefault(); void addFile(e.dataTransfer.files[0]); }}
-    >
-      <textarea className="say-prep-input" value={text} autoFocus aria-label={say.prep.add} onChange={(e) => setText(e.target.value)} />
-      <div className="say-prep-actions">
-        <button type="button" className="small-action live-action" disabled={!text.trim()} onClick={load}><span>{say.prep.load}</span></button>
-        <div className="grow" />
-        <input ref={picker} type="file" accept=".txt,.md,.csv,.eml,text/*" hidden onChange={(e) => void addFile(e.target.files?.[0])} />
-        <button type="button" className="say-who-add say-prep-file" title={say.prep.file} aria-label={say.prep.file} onClick={() => picker.current?.click()}>
-          <FileText size={11} />
-        </button>
-      </div>
-    </div>
-  );
-}
 
 /** The question for a pending item, under it: prepared from the call (about a second), then written in. */
 export function StepQuestion({ todo }: { todo: Todo }) {

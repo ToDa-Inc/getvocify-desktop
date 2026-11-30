@@ -464,13 +464,12 @@ function parseLiveContact(raw: unknown): LiveContact | null {
   const name = nonBlank(raw.name);
   if (!name) return null;
   const prep = isRaw(raw.prep) && nonBlank(raw.prep.name) ? { name: nonBlank(raw.prep.name)!, goal: nonBlank(raw.prep.goal) } : null;
-  const prepState = raw.prep_state === "creating" || raw.prep_state === "error" ? raw.prep_state : null;
   const fields = (Array.isArray(raw.fields) ? raw.fields : [])
     .map((f) => (isRaw(f) && nonBlank(f.label) && nonBlank(f.value) ? { label: nonBlank(f.label)!, value: nonBlank(f.value)! } : null))
     .filter((f): f is { label: string; value: string } => f !== null);
   return {
     name, company: nonBlank(raw.company), first: bool(raw.first) ?? false, lines: strings(raw.lines).map((line) => line.trim()).filter(Boolean),
-    prep, prepState, fields,
+    prep, fields,
   };
 }
 

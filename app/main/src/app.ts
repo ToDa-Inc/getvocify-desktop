@@ -830,11 +830,18 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
       return "demo";
     }
   })();
+  /**
+   * Windows: the tray's menu is built when the rep opens it (a right click), never ahead. Kept current ahead of time, it
+   * asked Windows for the microphone's permission and the screens every 5 s and on every state sent to the island; on a
+   * rep's 2013 laptop that step held the main thread 0.2 to 1.9 s, 44 times in 6 hours (Movertis, 2026-11-27 and -30).
+   * The Mac keeps a menu set ahead: there a click on the menu bar icon opens it.
+   */
+  const trayMenuOnOpen = platform === "win32";
   const tray = createTray();
   /** What the menu shows, as last given to the tray: the menu is built again only when this changes. */
   let trayShown = "";
   // The microphone can be switched in the system's settings while the app runs: keep the tray's line current.
-  const trayRefresh = tray ? setInterval(() => timed("refreshing the tray", () => refreshTray(controller.state)), 5000) : null;
+  const trayRefresh = tray && !trayMenuOnOpen ? setInterval(() => timed("refreshing the tray", () => refreshTray(controller.state)), 5000) : null;
   trayRefresh?.unref();
   if (platform === "darwin") {
     // Keeping the island over full-screen windows turns the app into one without a Dock icon; give it back.
@@ -1606,7 +1613,17 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
     const tray = new Tray(image);
     tray.setToolTip("Vocify");
     tray.on("click", () => dashboard.show());
+    // With no menu given to it, the tray says it was right-clicked: the menu is built now, from the state as it is.
+    if (trayMenuOnOpen) tray.on("right-click", () => openTrayMenu(tray));
     return tray;
+  }
+
+  function openTrayMenu(tray: Tray): void {
+    const began = performance.now();
+    const menu = timed("building the tray menu", () => Menu.buildFromTemplate(trayTemplate(controller.state)));
+    countTraffic("tray: menu built");
+    log(`tray: menu opened, built in ${Math.round(performance.now() - began)} ms`);
+    tray.popUpContextMenu(menu);
   }
 
   /** "Island": under the notch, or a pill the rep drags anywhere. */
@@ -1653,11 +1670,13 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
   /** Called on every island change (several a second while recording) and every 5 s (the microphone line): the native
    * menu is only rebuilt when something it shows changed. */
   function refreshTray(state: IslandState): void {
-    if (!tray) return;
+    // Windows builds it when it is opened (openTrayMenu).
+    if (!tray || trayMenuOnOpen) return;
     const entries = trayTemplate(state);
     const shown = JSON.stringify(entries, (_key, value) => (typeof value === "function" ? undefined : value));
     if (shown === trayShown) return;
     trayShown = shown;
+    countTraffic("tray: menu built");
     tray.setContextMenu(Menu.buildFromTemplate(entries));
   }
 

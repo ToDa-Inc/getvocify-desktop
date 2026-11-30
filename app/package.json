@@ -15,6 +15,7 @@
     "start:demo": "npm run build && electron . --demo",
     "test:logic": "node --test core/*.test.ts main/test/*.test.ts test/*.test.ts",
     "test:island": "node island/build.mjs && electron test/island-shots.mjs",
+    "test:tray-cost": "electron test/tray-cost.mjs",
     "test:loopback": "node test/build-loopback-test.mjs && electron test/loopback-e2e.mjs",
     "test:shell": "node test/build-shell-test.mjs && electron test/shell-e2e.mjs",
     "test:echo-all": "electron test/echo-all-e2e.mjs",

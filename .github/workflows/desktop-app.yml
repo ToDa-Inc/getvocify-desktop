@@ -66,6 +66,11 @@ jobs:
       - name: Idle cost (per process, programs launched per minute)
         run: npm run test:idle
 
+      # What each Windows call behind the tray menu costs (permission, screens, the menu), and the pill's cursor read. Measured, not gating.
+      - name: Tray menu cost (each Windows call)
+        continue-on-error: true
+        run: npm run test:tray-cost
+
       # The same with the island as a side pill, whose window covers the screen: only when asked for (not on a release).
       - name: Idle cost with the side pill
         if: github.event_name == 'workflow_dispatch'

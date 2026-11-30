@@ -213,6 +213,8 @@ const measure = (win, fixture) => win.webContents.executeJavaScript(`(() => {
         peek: peek?.dataset.peek ?? null,
         peekReading: text(peek?.querySelector('.help-drafting .dim')),
         title: text(peek?.querySelector('.say-panel-head')),
+        who: text(peek?.querySelector('.say-who-name')),
+        prep: text(peek?.querySelector('.say-prep')),
         facts: all('.say-fact', peek).length,
         recapLines: all('.live-recap li', peek).length,
         tab: text(document.querySelector('.say-tabs-row .live-tab[data-active="true"] > span:not(.live-tab-icon):not(.live-tab-count):not(.type-note-pulse)')),

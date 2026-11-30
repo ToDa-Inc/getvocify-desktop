@@ -553,6 +553,7 @@ export class IslandController {
       case "liveAskStep":
       case "liveRespondTurn":
       case "liveEvent":
+      case "liveCreatePrep":
         return this.liveAction(action);
       case "openDialConfirm":
         return this.openDialConfirm();
@@ -1317,6 +1318,8 @@ export class IslandController {
         return this.effects.emit("livebrain:action", { type: "responder_turn", turn_id: action.turnId });
       case "liveEvent":
         return this.effects.emit("livebrain:action", { type: "event", kind: action.event, ...(action.id ? { id: action.id } : {}) });
+      case "liveCreatePrep":
+        return action.text.trim() ? this.effects.emit("livebrain:action", { type: "create_prep", text: action.text.slice(0, 20000) }) : undefined;
     }
   }
 

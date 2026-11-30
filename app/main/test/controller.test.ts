@@ -2155,7 +2155,16 @@ test("the Qué decir view: its view, the cards' source turns and versions, a dee
   assert.deepEqual(live.asks.next, { kind: "data", id: "d2", label: "Comerciales", question: "¿Cuántos sois?" });
   assert.deepEqual(live.asks.step, { seq: 1, kind: "step", id: "b", status: "ready", question: "¿Qué CRM usáis?" });
   assert.deepEqual(live.asks.rewrite, { seq: 4, pointId: "p1", status: "none" });
-  assert.deepEqual(live.contact, { name: "Marta Ruiz", company: "Acme", first: false, lines: ["Hablasteis hace dos semanas."] });
+  assert.deepEqual(live.contact, { name: "Marta Ruiz", company: "Acme", first: false, lines: ["Hablasteis hace dos semanas."], prep: null, prepState: null, fields: [] });
+  // The preparation the call runs on and the type's «Campos»: a field without a value is dropped, never guessed.
+  t.controller.applyShellState({ liveBrain: wire({ view: "say", contact: {
+    name: "Marta Ruiz", lines: [], prep: { name: "Demo consultiva", goal: "Que ponga fecha" }, prep_state: "creating",
+    fields: [{ label: "Number of Employees", value: "63" }, { label: "Vacío", value: " " }, "x"],
+  } }) });
+  assert.deepEqual(t.controller.state.live?.contact, {
+    name: "Marta Ruiz", company: null, first: false, lines: [], prep: { name: "Demo consultiva", goal: "Que ponga fecha" }, prepState: "creating",
+    fields: [{ label: "Number of Employees", value: "63" }],
+  });
   t.controller.applyShellState({ liveBrain: wire({ view: "say", contact: { name: " ", first: true } }) });
   assert.equal(t.controller.state.live?.contact, null, "a contact with no name has no brief");
 });
@@ -2169,6 +2178,7 @@ test("the Qué decir view's asks reach the dashboard as the contract names them"
   assert.deepEqual(sent({ name: "liveRespondTurn", turnId: "t6" }), { type: "responder_turn", turn_id: "t6" });
   assert.deepEqual(sent({ name: "liveEvent", event: "open_steps" }), { type: "event", kind: "open_steps" });
   assert.deepEqual(sent({ name: "liveEvent", event: "marker_seen", id: "p1" }), { type: "event", kind: "marker_seen", id: "p1" });
+  assert.deepEqual(sent({ name: "liveCreatePrep", text: "Cómo llevar la demo" }), { type: "create_prep", text: "Cómo llevar la demo" });
 });
 
 test("where the recording sits: the saved choice from the start, and a change shows at once", () => {

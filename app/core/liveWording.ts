@@ -108,6 +108,8 @@ type SayStrings = {
   happened: string;
   happenedNone: string;
   briefTitle: (name: string, company: string | null) => string;
+  /** The contact panel's preparation: the «+» that opens the paste field, its Load, the text file button, the failure. */
+  prep: { add: string; load: string; file: string; failed: string };
   before: string;
   firstTime: string;
   stepsTitle: (done: number, all: number) => string;
@@ -211,6 +213,7 @@ const ES: Strings = {
     happened: "Lo que ha pasado",
     happenedNone: "Aún no hay nada que resumir.",
     briefTitle: (name, company) => (company ? `${name} · ${company}` : name),
+    prep: { add: "Preparación", load: "Cargar", file: "Documento de texto", failed: "No se pudo cargar" },
     before: "Antes de esta llamada",
     firstTime: "Es la primera vez que habláis.",
     stepsTitle: (done, all) => `Pasos · ${done} de ${all}`,
@@ -315,6 +318,7 @@ const EN: Strings = {
     happened: "What happened",
     happenedNone: "Nothing to sum up yet.",
     briefTitle: (name, company) => (company ? `${name} · ${company}` : name),
+    prep: { add: "Preparation", load: "Load", file: "Text file", failed: "Couldn't load it" },
     before: "Before this call",
     firstTime: "It's the first time you talk.",
     stepsTitle: (done, all) => `Steps · ${done} of ${all}`,

@@ -156,7 +156,18 @@ export type LiveStepAsk = { seq: number; kind: "step" | "data"; id: string; stat
 /** "Otra forma" for one point: being written, written (a new version), or none (no other honest angle). */
 export type LiveRewrite = { seq: number; pointId: string; status: "reading" | "ready" | "none" };
 /** Who they are before this call: `first` when there was no earlier interaction. */
-export type LiveContact = { name: string; company: string | null; first: boolean; lines: string[] };
+export type LiveContact = {
+  name: string;
+  company: string | null;
+  first: boolean;
+  lines: string[];
+  /** The preparation the call runs on (it replaces the type's playbook): its name and goal. */
+  prep?: { name: string; goal: string | null } | null;
+  /** A preparation written in the island is being read, or could not be. */
+  prepState?: "creating" | "error" | null;
+  /** The current values of the call type's «Campos» for them, as the brain reads them. */
+  fields?: { label: string; value: string }[];
+};
 
 /** What the dashboard pushes under `liveBrain` while the live-brain flag is on; null, and the island is today's. */
 export type LiveView = {
@@ -188,7 +199,9 @@ export type LiveAction =
   /** Responder about one tapped bubble of theirs. */
   | { name: "liveRespondTurn"; turnId: string }
   /** What the rep did, for the events log (never changes anything). */
-  | { name: "liveEvent"; event: LiveEventKind; id?: string };
+  | { name: "liveEvent"; event: LiveEventKind; id?: string }
+  /** A preparation for this contact, from text the rep pasted or a text file. */
+  | { name: "liveCreatePrep"; text: string };
 
 export type LiveEventKind = "open_recap" | "open_steps" | "open_brief" | "marker_shown" | "marker_seen" | "shown";
 

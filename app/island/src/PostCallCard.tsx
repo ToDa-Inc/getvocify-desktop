@@ -354,7 +354,7 @@ export function PostCallCard({ postCall, act, onPopupExtent }: { postCall: PostC
         {tab === "crm" && (
           <>
             {postCall.noAnswer && postCall.stage === "ready" && (
-              <Line icon={<PhoneDown size={11} />}><span className="dim">No answer. Logged in {crm} as no answer</span></Line>
+              <Line icon={<PhoneDown size={11} />}><span className="dim">{postCall.noAnswerLogged ? `No answer. Logged in ${crm} as no answer` : "No answer"}</span></Line>
             )}
             {postCall.stage === "writing" && <Line busy><span className="dim">Writing the update…</span></Line>}
             {/* A call nobody answered says so above: there is no field to miss. */}

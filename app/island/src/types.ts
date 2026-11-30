@@ -275,6 +275,9 @@ export type PostCallData = {
   crmUrl: string | null;
   /** Nobody answered (a voicemail): the card offers only the lead status and tasks, and no note. */
   noAnswer: boolean;
+  /** That call is in the CRM as no answer already (a call Vocify placed, or one from HubSpot). A call recorded from another
+   * app (Ringover, Meet) is written only when the rep saves it: the card never says it was. */
+  noAnswerLogged: boolean;
   /** Where the call is saved (note, call, tasks), deal first, as the company's settings choose; empty when unknown. */
   savedOn: PostCallSavedOn[];
   /** The call has no deal and the company lets Vocify create one: "+ New deal" is offered, off until the rep ticks it. */

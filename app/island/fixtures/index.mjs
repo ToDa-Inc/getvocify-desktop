@@ -152,7 +152,7 @@ const groupedTypeMenu = {
 
 const postCall = (stage, extra = {}) => ({
   stage, memoId: "memo-1", contactName: "Marta Ruiz", changes: [], canApprove: false, applied: null, undoUntil: null, note: null,
-  email: null, meeting: null, notes: false, summary: null, crm: "HubSpot", offerStopEmails: false, type: null, crmUrl: null, noAnswer: false, savedOn: [], dealCreatable: false,
+  email: null, meeting: null, notes: false, summary: null, crm: "HubSpot", offerStopEmails: false, type: null, crmUrl: null, noAnswer: false, noAnswerLogged: false, savedOn: [], dealCreatable: false,
   contactId: "c-marta", contacts: [], contactSearch: null, ...extra,
 });
 
@@ -338,6 +338,8 @@ export const fixtures = [
   { name: "background-recording-badge", state: { ...inCall, background: [{ id: "d1", name: "Marta Ruiz", state: "needs" }] }, expect: { width: 460, height: 400 } },
   { name: "background-recording-list", state: { ...inCall, background: [{ id: "d1", name: "Marta Ruiz", state: "needs" }, { id: "d2", name: "Ana Ruiz", state: "failed" }] }, expect: { width: 460, height: 400 } },
   { name: "postcall-open-noanswer", state: { mode: { kind: "postCall" }, expanded: true, postCall: postCall("ready", { noAnswer: true, canApprove: true, changes: [leadStatusToPick] }) }, expect: { width: 420 }, fit: true },
+  // A call Vocify placed is in the CRM as no answer already, and the card says so; one recorded from another app is not.
+  { name: "postcall-open-noanswer-logged", state: { mode: { kind: "postCall" }, expanded: true, postCall: postCall("ready", { noAnswer: true, noAnswerLogged: true, canApprove: true, changes: [] }) }, expect: { width: 420 }, fit: true },
   // no answer and nothing to pick (Pipedrive): the card stays for a follow-up task on the day the rep picks
   { name: "postcall-open-noanswer-task", state: { mode: { kind: "postCall" }, expanded: true, postCall: postCall("ready", { noAnswer: true, canApprove: true, changes: [] }) }, expect: { width: 420 }, fit: true, steps: [".task-open"] },
   // "Add note" beside "Add task" opens the call's note

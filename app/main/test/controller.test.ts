@@ -286,6 +286,34 @@ test("a finished call's card is asked for by the rep and arrives when the island
   assert.equal(busy.mode(), "recording", "a call in progress is not interrupted");
 });
 
+test("a call offered after a recorded one and not recorded: the earlier call's card does not open again as if it were this one's", () => {
+  const t = setup();
+  t.controller.applyShellState({ postCall: postCall("ready", { noAnswer: true }) });
+  assert.equal(t.mode(), "postCall");
+  t.controller.callChanged(zoom);
+  assert.equal(t.mode(), "call");
+  t.controller.callChanged(null);
+  assert.equal(t.mode(), "postCall", "the card still waits");
+  assert.equal(t.controller.state.expanded, false, "closed: the rep opens it");
+  // Skipped from the offer: the same.
+  t.controller.callChanged(zoom);
+  t.controller.act({ name: "dismissCall" });
+  assert.equal(t.mode(), "postCall");
+  assert.equal(t.controller.state.expanded, false);
+  // Opened by the rep, it is the same card.
+  t.controller.act({ name: "toggle" });
+  assert.equal(t.controller.state.expanded, true);
+  assert.equal(t.controller.state.postCall?.memoId, "m1");
+});
+
+test("a no-answer card says the call was logged in the CRM only when the dashboard says it was", () => {
+  const t = setup();
+  t.controller.applyShellState({ postCall: postCall("ready", { noAnswer: true }) });
+  assert.equal(t.controller.state.postCall?.noAnswerLogged, false, "not said: not logged");
+  t.controller.applyShellState({ postCall: postCall("ready", { noAnswer: true, noAnswerLogged: true }) });
+  assert.equal(t.controller.state.postCall?.noAnswerLogged, true);
+});
+
 test("the line for the finished calls adds its height to a short open island only", () => {
   const t = setup();
   t.controller.act({ name: "toggle" });

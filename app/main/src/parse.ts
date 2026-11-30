@@ -106,6 +106,7 @@ export function parsePostCall(raw: unknown): PostCallData | null {
     type,
     crmUrl: webUrl(raw.crmUrl),
     noAnswer: bool(raw.noAnswer) ?? false,
+    noAnswerLogged: bool(raw.noAnswerLogged) ?? false,
     savedOn: list(raw.savedOn).flatMap((r) => {
       const kind = r.kind === "deal" || r.kind === "company" || r.kind === "contact" ? r.kind : undefined;
       const name = nonBlank(r.name);

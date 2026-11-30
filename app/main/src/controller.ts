@@ -523,7 +523,7 @@ export class IslandController {
         return this.record();
       case "dismissCall":
         this.callHandled = true;
-        return this.hide();
+        return this.hide(false, false);
       case "openApp":
         return this.effects.showMainWindow();
       case "togglePause":
@@ -1029,7 +1029,7 @@ export class IslandController {
   }
 
   /** Back to rest: the last call's update if one is pending, else the mark beside the camera. `finishing`: the recording just ended from the island; wait for its memo instead. */
-  hide(finishing = false): void {
+  hide(finishing = false, reopen = true): void {
     this.stopTimer("startTimeout");
     this.stopTimer("hangUp");
     if ((this.mode === "recording" || this.mode === "stopped") && this.recordingCaller?.appId) {
@@ -1045,7 +1045,7 @@ export class IslandController {
     this.set({ callContact: null });
     if (finishing) this.finish();
     // The dashboard hides the island as it stops; a finishing one keeps waiting.
-    else if (this.mode !== "finishing") this.rest();
+    else if (this.mode !== "finishing") this.rest(reopen);
   }
 
   /** Holds the island on a spinner from the moment the recording ends until its memo is being written, so there is no gap where it looks idle and a new recording could start. */
@@ -1113,11 +1113,12 @@ export class IslandController {
     this.startCountdown(step === "skipped" ? SKIPPED_LINGER : FINISH_FAILED_LINGER);
   }
 
-  private rest(): void {
+  /** `reopen` false: a pending card goes back closed (the rep opens it), not open on its own. */
+  private rest(reopen = true): void {
     const postCall = this.current.postCall;
     if (postCall) {
       this.lastPostCallStage = postCall.stage;
-      const open = postCall.stage !== "writing";
+      const open = reopen && postCall.stage !== "writing";
       this.transition({ kind: "postCall" }, open);
       if (open && postCall.stage !== "applying") this.postCallCountdown();
     } else {
@@ -1291,7 +1292,9 @@ export class IslandController {
           this.startCountdown(CALL_LINGER);
           this.effects.lookUpCallContact?.(caller);
         } else if (this.mode === "call") {
-          this.hide();
+          // The offered call went without being recorded: an earlier call's card does not open again in its place, as if it
+          // were this one's (2026-11-30: a rep saw the last recorded call's card after calling someone else). It waits closed.
+          this.hide(false, false);
         }
       }
     }

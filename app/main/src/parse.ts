@@ -125,7 +125,8 @@ function contactSearchOf(raw: unknown): ContactSearch | null {
 /** `shell:state` recordingContact: who the recording is with and the picker's people and search; null drops it. */
 export function parseRecordingContact(raw: unknown): RecordingContact | null {
   if (!isRaw(raw)) return null;
-  return { id: nonBlank(raw.id)?.trim() ?? null, contacts: contactsOf(raw.contacts), search: contactSearchOf(raw.search) };
+  // A dashboard that does not say (older than the island) is taken to have a record: the island never warns on a guess.
+  return { id: nonBlank(raw.id)?.trim() ?? null, record: raw.record !== false, contacts: contactsOf(raw.contacts), search: contactSearchOf(raw.search) };
 }
 
 /** People the card can save the call on: an id and a name each, at most 20. */

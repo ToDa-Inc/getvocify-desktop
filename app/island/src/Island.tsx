@@ -3,7 +3,7 @@ import { backgroundLine, cornerRadius, earWidth, islandSize, offerBriefLines, sh
 import { JobsBadge, JobsLine, jobsIndicator } from "./Background.tsx";
 import { levelsStore } from "./levels.ts";
 import { elapsedSeconds, fadedLevel, finishLine, formatElapsed, helpText, transcriptText, turnParts, turnPlainText } from "./helpers.ts";
-import { AlertCircle, ArrowDown, ArrowUpRight, Building, Calendar, Check, CheckCircle, ChevronDown, Close, Copy, ExclamationCircle, FileText, Keypad, Mail, Mic, MicSlash, Pause, Phone, PhoneDown, PhoneOutline, Play, Sparkle, Trash, Video, Waveform } from "./icons.tsx";
+import { AlertCircle, ArrowDown, ArrowUpRight, Building, Calendar, Check, CheckCircle, ChevronDown, Close, Copy, ExclamationCircle, FileText, Keypad, Mail, Mic, MicSlash, Pause, Phone, PhoneDown, PhoneOutline, Play, Sparkle, Trash, UserRound, Video, Waveform } from "./icons.tsx";
 import { briefWhen, CallWording, PhoneFormat, type BriefKind, type BriefLine, type CompanyBrief, type DialIslandState, type OnScreenBrief, type OnScreenCall } from "../../core/callIsland.ts";
 import { MeetingWording, type IslandMeeting } from "../../core/meetingHeadsUp.ts";
 import { ProposalWording, type Language } from "../../core/typeProposal.ts";
@@ -16,7 +16,7 @@ import { MicNoticeLine, micSilentBody, MicWave, waveTitle } from "./MicCard.tsx"
 import { VoiceLabel, type VoiceMenu } from "./VoiceLabel.tsx";
 import { PostCallCard } from "./PostCallCard.tsx";
 import { TypingDots } from "./TypingDots.tsx";
-import { useNow } from "./useNow.ts";
+import { nowMs, useNow } from "./useNow.ts";
 import { postCallCrmName, postCallPending, type Assist, type IslandAction, type IslandState, type Turn, type TypeMenuView, type TypeNoteView } from "./types.ts";
 
 type Act = (action: IslandAction) => void;
@@ -221,6 +221,38 @@ export function LeftEar({ state, open, lifted }: { state: IslandState; open: boo
   }
 }
 
+/** A page read when Record was pressed may still name the contact or deal: a recording on nothing is said only after this. */
+const UNLINKED_AFTER_S = 4;
+
+/** The recording is saved on nothing: no contact, and no deal or company from the page (the dashboard offers to pick one). */
+function useUnlinked(state: IslandState): boolean {
+  const pick = state.recordingContact;
+  const unlinked = state.mode.kind === "recording" && Boolean(pick) && pick!.id === null && !pick!.record;
+  const now = useNow(1000, unlinked && elapsedSeconds(state.clock, nowMs()) < UNLINKED_AFTER_S);
+  return unlinked && elapsedSeconds(state.clock, now) >= UNLINKED_AFTER_S;
+}
+
+/** What a recording warns of on the closed island, the notch's and the pill's: its audio first, then saved on nothing. */
+export function RecordingWarning({ state }: { state: IslandState }) {
+  const unlinked = useUnlinked(state);
+  const es = state.language === "es";
+  const warning = state.micSilent
+    ? { title: "Your mic isn't sending audio", label: "Your mic isn't sending audio", icon: <AlertCircle size={12} /> }
+    : state.callAudioLost
+      ? { title: "Not hearing the call: only your mic is recording", label: "Can't hear the call", icon: <AlertCircle size={12} /> }
+      : state.transcriptPaused
+        ? { title: "Transcript paused: your call is still being recorded", label: "Transcript paused", icon: <AlertCircle size={12} /> }
+        : unlinked
+          ? { title: es ? "Sin contacto ni deal" : "No contact or deal", label: es ? "Sin contacto ni deal" : "No contact or deal", icon: <UserRound size={12} /> }
+          : null;
+  if (!warning) return null;
+  return (
+    <span title={warning.title} aria-label={warning.label} className="warn-icon">
+      {warning.icon}
+    </span>
+  );
+}
+
 /** The closed island's "help is ready" mark: today's card, or with the live assistant any point still waiting in Ayuda. */
 function liveHelpReady(state: IslandState): boolean {
   return state.live ? state.liveHelp !== false && state.live.points.some((point) => point.outcome === "open") : state.assist !== null;
@@ -238,19 +270,7 @@ function RightEar({ state, open, lifted, act }: { state: IslandState; open: bool
             <span className="paused">Paused</span>
           ) : (
             <>
-              {state.micSilent ? (
-                <span title="Your mic isn't sending audio" aria-label="Your mic isn't sending audio" className="warn-icon">
-                  <AlertCircle size={12} />
-                </span>
-              ) : state.callAudioLost ? (
-                <span title="Not hearing the call: only your mic is recording" aria-label="Can't hear the call" className="warn-icon">
-                  <AlertCircle size={12} />
-                </span>
-              ) : state.transcriptPaused && (
-                <span title="Transcript paused: your call is still being recorded" aria-label="Transcript paused" className="warn-icon">
-                  <AlertCircle size={12} />
-                </span>
-              )}
+              <RecordingWarning state={state} />
               {state.live?.view === "say" ? (
                 marker && <span className="help-dot-slot"><HelpMarker key={marker} language={state.language} /></span>
               ) : liveHelpReady(state) && !open && (

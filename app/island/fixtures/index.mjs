@@ -270,6 +270,11 @@ export const fixtures = [
   { name: "recording-closed-hour", state: { mode: { kind: "recording" }, clock: clock(3725), levels: { you: 0, them: 0.6, side: "them", at: NOW } }, expect: { width: 349, height: 32 } },
   { name: "recording-closed-help-ready", state: { mode: { kind: "recording" }, clock: clock(300), assist: answer, levels: { you: 0, them: 0.4, side: "them", at: NOW } }, expect: { width: 349, height: 32 } },
   { name: "recording-closed-audio-lost", state: { mode: { kind: "recording" }, clock: clock(95), callAudioLost: true, levels: { you: 0.3, them: 0, side: "you", at: NOW } }, expect: { width: 349, height: 32 } },
+  // Saved on nothing: after a few seconds (a page read at Record may still name them), and never with a contact or a deal.
+  { name: "recording-closed-unlinked", state: { mode: { kind: "recording" }, clock: clock(95), recordingContact: { id: null, record: false, contacts: [], search: null }, levels: { you: 0.3, them: 0, side: "you", at: NOW } }, expect: { width: 349, height: 32, warn: "Sin contacto ni deal" } },
+  { name: "recording-closed-unlinked-early", state: { mode: { kind: "recording" }, clock: clock(2), recordingContact: { id: null, record: false, contacts: [], search: null }, levels: { you: 0.3, them: 0, side: "you", at: NOW } }, expect: { width: 349, height: 32, warn: null } },
+  { name: "recording-closed-on-deal", state: { mode: { kind: "recording" }, clock: clock(95), recordingContact: { id: null, record: true, contacts: [], search: null }, levels: { you: 0.3, them: 0, side: "you", at: NOW } }, expect: { width: 349, height: 32, warn: null } },
+  { name: "recording-closed-audio-lost-unlinked", state: { mode: { kind: "recording" }, clock: clock(95), callAudioLost: true, recordingContact: { id: null, record: false, contacts: [], search: null }, levels: { you: 0.3, them: 0, side: "you", at: NOW } }, expect: { width: 349, height: 32, warn: "Can't hear the call" } },
   { name: "recording-closed-paused", state: { mode: { kind: "recording" }, clock: clock(412, { pausedAt: NOW }), paused: true }, expect: { width: 349, height: 32 } },
   { name: "recording-closed-bar-only", state: { geometry: BAR_ONLY, mode: { kind: "recording" }, clock: clock(754), levels: { you: 0.5, them: 0, side: "you", at: NOW } }, expect: { width: 176, height: 30 } },
   // recording open

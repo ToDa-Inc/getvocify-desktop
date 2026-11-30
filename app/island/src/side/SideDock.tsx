@@ -1,6 +1,7 @@
 // The island as a pill (the rep's setting): a small capsule resting on an edge of any screen, standing on the left and
 // right edges and lying on the top and bottom ones. It says what the closed notch says (the Vocify mark at rest, the caller
-// on a detected call, the recording's dot, time and voice wave, the marker when something new waits). A tap opens the island
+// on a detected call, the recording's dot, time and voice wave, the marker when something new waits, else what the
+// recording warns of). A tap opens the island
 // out of it, away from its edge and kept whole on the screen; the same tap closes it. Dragged, it follows the pointer
 // anywhere, onto any screen; let go, it glides to the nearest edge and is remembered there. Geometry: core/pill.ts.
 //
@@ -9,7 +10,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { DEFAULT_SPOT, dragCentre, lying, nearestEdge, panelBox, pillCentre, snap, type PillEdge, type PillSpot, type Point, type Size } from "../../../core/pill.ts";
 import { waveTitle } from "../MicCard.tsx";
-import { BlockedGlyph, CallGlyph, Elapsed, HangUpDot, IconButton, LeftEar, NotchIsland, RecordDot, RecordingDot, VoiceWave } from "../Island.tsx";
+import { BlockedGlyph, CallGlyph, Elapsed, HangUpDot, IconButton, LeftEar, NotchIsland, RecordDot, RecordingDot, RecordingWarning, VoiceWave } from "../Island.tsx";
 import { ArrowUpRight, Close } from "../icons.tsx";
 import type { IslandAction, IslandState } from "../types.ts";
 import { HelpMarker, useHelpMarker } from "../say/Marker.tsx";
@@ -271,8 +272,10 @@ function PillFace({ state, act, open, inline, marker }: { state: IslandState; ac
         <RecordingDot paused={state.paused} reduceMotion={state.reduceMotion} />
         <span className="side-time"><Elapsed state={state} /></span>
         {state.paused ? <span className="side-paused">Paused</span> : <VoiceWave state={state} title={waveTitle(state, false)} />}
-        {/* Its place is kept when nothing is there, so the pill never changes size. */}
-        <span className="help-dot-slot">{marker && !open && <HelpMarker key={marker} language={state.language} />}</span>
+        {/* Its place is kept when nothing is there, so the pill never changes size: new help, else what the recording warns of. */}
+        <span className="help-dot-slot">
+          {open || state.paused ? null : marker ? <HelpMarker key={marker} language={state.language} /> : <RecordingWarning state={state} />}
+        </span>
       </>
     );
   }

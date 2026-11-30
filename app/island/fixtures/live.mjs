@@ -334,9 +334,9 @@ export const sayFixtures = [
   // 2026-11-23: with nothing open the last card rests as its first line with the clock; the place never goes empty.
   { name: "say-resting", state: recording(sayView([S_TIMING, { ...S_QUOTE, outcome: "answered" }, { ...S_READ, outcome: "answered" }])), expect: { ...SAY, say: { history: "3", quiet: null } } },
   // Who the recording is with, changed during the call: nobody yet (a chip to choose), and a wrong one (Change in its panel).
-  { name: "say-contact-none", state: recording(sayView([], { contact: null }), { recordingContact: { id: null, contacts: [{ id: "42", name: "Alexander Schlacher", detail: "Wegrow" }], search: null } }), expect: { ...SAY, say: { contact: "Contacto", peek: null } } },
-  { name: "say-contact-choose", state: recording(sayView([], { contact: null }), { recordingContact: { id: null, contacts: [{ id: "42", name: "Alexander Schlacher", detail: "Wegrow" }], search: null } }), steps: [".say-contact"], expect: { ...SAY, say: { peek: "brief", title: "¿Con quién es?" } } },
-  { name: "say-contact-change", state: recording(sayView([], { contact: { ...CONTACT, name: "José Quesada", company: "Quipu" } }), { recordingContact: { id: "934", contacts: [{ id: "934", name: "José Quesada", detail: "Quipu" }], search: { query: "alex", results: [{ id: "42", name: "Alexander Schlacher", detail: "Wegrow" }], busy: false } } }), steps: [".say-contact", ".say-panel-action"], expect: { ...SAY, say: { peek: "brief", title: "¿Con quién es?" } } },
+  { name: "say-contact-none", state: recording(sayView([], { contact: null }), { recordingContact: { id: null, record: false, contacts: [{ id: "42", name: "Alexander Schlacher", detail: "Wegrow" }], search: null } }), expect: { ...SAY, say: { contact: "Contacto", peek: null } } },
+  { name: "say-contact-choose", state: recording(sayView([], { contact: null }), { recordingContact: { id: null, record: false, contacts: [{ id: "42", name: "Alexander Schlacher", detail: "Wegrow" }], search: null } }), steps: [".say-contact"], expect: { ...SAY, say: { peek: "brief", title: "¿Con quién es?" } } },
+  { name: "say-contact-change", state: recording(sayView([], { contact: { ...CONTACT, name: "José Quesada", company: "Quipu" } }), { recordingContact: { id: "934", record: false, contacts: [{ id: "934", name: "José Quesada", detail: "Quipu" }], search: { query: "alex", results: [{ id: "42", name: "Alexander Schlacher", detail: "Wegrow" }], busy: false } } }), steps: [".say-contact", ".say-panel-action"], expect: { ...SAY, say: { peek: "brief", title: "¿Con quién es?" } } },
   // A colleague in the meeting (Toni) is heard with the other side but drawn on the rep's side, with his name.
   { name: "say-transcript-team", state: recording(sayView(), { voices: [{ id: 1, label: "Alexander Schlacher" }, { id: 2, label: "Toni" }], people: ["Alexander Schlacher", "Toni Mora"], team: ["Toni Mora", "Dani"], turns: [
     { id: "t1", you: false, label: "Alexander Schlacher", text: "Normalmente el outreach lo hacemos por LinkedIn.", pending: "", voice: 1 },
@@ -371,9 +371,16 @@ sayFixtures.push(
 // lies 12 px from the top or bottom one (104 x 40); the island opens out of it away from its edge, whole on the screen.
 const STAGE = { width: 1000, height: 720 };
 const STRIP = { width: 40, height: 104, edge: "right", gap: 12 };
+/** A recording saved on nothing: no contact picked, no deal or company from the page. */
+const UNLINKED = { id: null, record: false, contacts: [], search: null };
 const PILL = (kind = "recording", more = {}) => ({ strip: STRIP, open: false, view: false, marker: false, panel: null, inside: null, glyph: kind !== "recording", action: null, ...more });
 sayFixtures.push(
   { name: "side-closed", side: true, state: recording(sayView([{ ...S_HUBSPOT, outcome: "answered" }]), { expanded: false, placement: "side" }), expect: { ...STAGE, side: PILL() } },
+  // Saved on nothing (no contact, no deal or company): the pill warns where the marker goes, as the notch does.
+  { name: "side-closed-unlinked", side: true, state: recording(sayView([{ ...S_HUBSPOT, outcome: "answered" }]), { expanded: false, placement: "side", recordingContact: UNLINKED }), expect: { ...STAGE, side: PILL(), warn: "Sin contacto ni deal" } },
+  // New help takes the place: the warning is back once it is seen.
+  { name: "side-closed-unlinked-marker", side: true, state: recording(sayView([S_HUBSPOT]), { expanded: false, placement: "side", recordingContact: UNLINKED }), expect: { ...STAGE, side: PILL("recording", { marker: true }), warn: null } },
+  { name: "side-closed-mic-silent", side: true, state: recording(sayView([{ ...S_HUBSPOT, outcome: "answered" }]), { expanded: false, placement: "side", micSilent: true, recordingContact: UNLINKED }), expect: { ...STAGE, side: PILL(), warn: "Your mic isn't sending audio" } },
   { name: "side-closed-marker", side: true, state: recording(sayView([S_HUBSPOT]), { expanded: false, placement: "side" }), expect: { ...STAGE, side: PILL("recording", { marker: true }) } },
   // The same layout as under the notch: no controls row on top, the call's controls at the right of the bar at the foot.
   { name: "side-open", side: true, state: recording(sayView([S_DEEPEN, S_HUBSPOT]), { placement: "side" }), expect: { ...STAGE, side: PILL("recording", { open: true, view: true, panel: "left", inside: true }), say: { compact: true, controls: ["Pause recording", "Stop recording", "Más"], typeChip: true } } },

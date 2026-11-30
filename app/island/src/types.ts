@@ -275,8 +275,9 @@ export type PostCallData = {
 export type PostCallContact = { id: string; name: string; detail: string | null };
 /** The rep's search in a contact picker and what the CRM found for it. */
 export type ContactSearch = { query: string; results: PostCallContact[]; busy: boolean };
-/** Who the recording is with (`id` null: nobody yet), the people to offer before any search, and the rep's search. */
-export type RecordingContact = { id: string | null; contacts: PostCallContact[]; search: ContactSearch | null };
+/** Who the recording is with (`id` null: nobody yet), the people to offer before any search, and the rep's search.
+ * `record`: it is saved on a deal or company from the page; with no contact either, it is saved on nothing. */
+export type RecordingContact = { id: string | null; record: boolean; contacts: PostCallContact[]; search: ContactSearch | null };
 export type PostCallSavedOn = { kind: "deal" | "company" | "contact"; name: string };
 
 /** What a finished call still needs. Working: Vocify is writing it up. Needs: an update waits for the rep. Failed: it could not be written, and stays until retried. Followup: logged as no answer, with an optional follow-up. Done: saved, for a moment. */

@@ -1075,9 +1075,12 @@ test("a colleague's line keeps its team mark, and the rep's team reaches the isl
 test("who the recording is with: the dashboard's people and search reach the island, and null drops them", () => {
   const t = recording();
   t.controller.applyShellState({ recordingContact: { id: " 42 ", contacts: [{ id: "42", name: "Alexander Schlacher", detail: "Wegrow" }, { id: "", name: "x" }], search: { query: "alex", results: [], busy: true } } });
-  assert.deepEqual(t.controller.state.recordingContact, { id: "42", contacts: [{ id: "42", name: "Alexander Schlacher", detail: "Wegrow" }], search: { query: "alex", results: [], busy: true } });
-  t.controller.applyShellState({ recordingContact: { id: null, contacts: [], search: { query: "  ", results: [] } } });
-  assert.deepEqual(t.controller.state.recordingContact, { id: null, contacts: [], search: null });
+  assert.deepEqual(t.controller.state.recordingContact, { id: "42", record: true, contacts: [{ id: "42", name: "Alexander Schlacher", detail: "Wegrow" }], search: { query: "alex", results: [], busy: true } });
+  t.controller.applyShellState({ recordingContact: { id: null, record: false, contacts: [], search: { query: "  ", results: [] } } });
+  assert.deepEqual(t.controller.state.recordingContact, { id: null, record: false, contacts: [], search: null });
+  // A dashboard that does not say whether there is a deal or company: taken as there is (no warning on a guess).
+  t.controller.applyShellState({ recordingContact: { id: null, contacts: [] } });
+  assert.equal(t.controller.state.recordingContact?.record, true);
   t.controller.applyShellState({ recordingContact: null });
   assert.equal(t.controller.state.recordingContact, null);
 });

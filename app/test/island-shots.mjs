@@ -174,6 +174,8 @@ const measure = (win, fixture) => win.webContents.executeJavaScript(`(() => {
         action: action ? action.className.baseVal ?? action.className : null,
       };
     })(),
+    // What the recording warns of on the closed island or the pill (its label), if anything.
+    warn: document.querySelector('.warn-icon')?.getAttribute('aria-label') ?? null,
     // The closed island's marker in the Qué decir view: the dot, and the line around the whole island.
     marker: (() => {
       const dot = document.querySelector('.help-marker .help-dot');
@@ -404,7 +406,7 @@ for (const fixture of fixtures) {
     }
     if (fixture.expect.briefRows !== undefined && m.briefRows !== fixture.expect.briefRows) problems.push(`${m.briefRows} row(s) in the call's brief, expected ${fixture.expect.briefRows}`);
     if (fixture.expect.briefMaxHeight !== undefined && m.briefHeight > fixture.expect.briefMaxHeight) problems.push(`the call's brief is ${m.briefHeight}px tall, expected at most ${fixture.expect.briefMaxHeight}px`);
-    for (const key of ["briefOpen", "listening", "keypad", "bubbleText", "copyButtons", "ticked", "saveLabel", "crmLink", "marker", "side", "menuInside"]) {
+    for (const key of ["briefOpen", "listening", "keypad", "bubbleText", "copyButtons", "ticked", "saveLabel", "crmLink", "marker", "side", "menuInside", "warn"]) {
       if (fixture.expect[key] !== undefined && JSON.stringify(m[key] ?? null) !== JSON.stringify(fixture.expect[key])) problems.push(`${key} is ${JSON.stringify(m[key])}, expected ${JSON.stringify(fixture.expect[key])}`);
     }
     if (m.clipped) problems.push(`${m.clipped} bubble(s) cut off at the island edge`);

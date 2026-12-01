@@ -269,7 +269,7 @@ const sayView = (points = [], extra = {}) => ({
   ...extra,
 });
 const sayAsks = (extra) => ({ asks: { responder: null, recap: null, next: null, step: null, rewrite: null, ...extra } });
-const CARLOS = { name: "Carlos Cedres Garabal", company: "Chekin", first: false, lines: ["Quiere probar Vocify unos meses antes del free trial"], prep: { name: "Piloto con Jorge", goal: "Conseguir un piloto de unos meses con Jorge (CEO) y validar que Vocify aprende de las correcciones.", pending: ["Probar unos meses antes del free trial.", "Responder si el sistema aprende al corregir sugerencias."], unknowns: ["Encaje de uso", "Necesidad concreta", "Impacto económico", "Alternativa actual"] }, prepState: null, fields: [] };
+const CARLOS = { name: "Carlos Cedres Garabal", company: "Chekin", first: false, lines: ["Quiere probar Vocify unos meses antes del free trial"], prep: { name: "Carlos Cedres Garabal, Chekin", goal: "Conseguir un piloto de unos meses con Jorge (CEO) y validar que Vocify aprende de las correcciones.", pending: ["Probar unos meses antes del free trial.", "Responder si el sistema aprende al corregir sugerencias."], unknowns: ["Encaje de uso", "Necesidad concreta", "Impacto económico", "Alternativa actual"] }, prepState: null, fields: [] };
 const PREP_STEPS = [
   step("alinear_con_jorge", "Alinear con Jorge", null, "Jorge expresa qué quiere ver o comprobar de Vocify en esta llamada.", "", { done: true, quote: "«quiero ver si aprende»" }),
   step("como_venden", "Cómo venden los 12", null, "Entendido cómo usan HubSpot los 12 comerciales y cómo son sus conversaciones con clientes.", ""),
@@ -280,7 +280,7 @@ const PREP_STEPS = [
 ];
 const PREP_GOAL = { label: "Piloto de unos meses con Jorge", done: false, byRep: false, value: null, quote: null };
 const PREP_MENU = {
-  title: "Piloto con Jorge",
+  title: "Carlos Cedres Garabal, Chekin",
   placeholder: false,
   proposed: false,
   rows: [
@@ -288,7 +288,7 @@ const PREP_MENU = {
     { key: "closing", label: "Demo y cierre", checked: false },
   ],
   channel: null,
-  prep: { key: "prep", label: "Piloto con Jorge", checked: true },
+  prep: { key: "prep", label: "Carlos Cedres Garabal, Chekin", checked: true },
 };
 const SAY = { width: 460, height: 400 };
 const NEXT = { kind: "data", id: "n_comerciales", label: "N.º de comerciales", question: "¿Cuántos comerciales sois, y cuántos están en la calle?" };
@@ -318,7 +318,7 @@ export const sayFixtures = [
   // Earlier answers leave nothing under the one on screen: no pile of their edges (Dani, 2026-11-18).
   { name: "say-one-card", state: recording(sayView([S_TIMING, { ...S_QUOTE, outcome: "answered" }, S_READ])), expect: { ...SAY, say: { cards: 3, pile: 0, why: S_READ.read, history: "2" } } },
   { name: "say-history-open", state: recording(sayView([S_TIMING, { ...S_QUOTE, outcome: "answered" }, S_READ])), steps: [".say-history"], expect: { ...SAY, say: { cards: 3, history: "2", historyOn: true } } },
-  { name: "say-empty", state: recording(sayView()), expect: { ...SAY, say: { cards: 0, quiet: "Aquí sale qué decir cuando el cliente pregunta, objeta o cuenta algo importante.", bar: ["Responder", "Resumen"], tab: null, contact: "Marta Ruiz", peek: null } } },
+  { name: "say-empty", state: recording(sayView()), expect: { ...SAY, say: { cards: 0, quiet: "Aquí sale qué decir cuando el cliente pregunta, objeta o cuenta algo importante.", bar: ["Responder", "Resumen"], tab: null, contact: "Marta", peek: null } } },
   { name: "say-long-answer", state: recording(sayView([S_HUBSPOT, S_LONG])), expect: { ...SAY, say: { cards: 2, text: S_LONG.answer, cut: 0, whole: true, grown: true } } },
   { name: "say-answer", state: recording(sayView([S_HUBSPOT])), expect: { ...SAY, say: { cards: 1, kinds: ["Respuesta"], text: HUBSPOT.answer, sources: ["t6"] } } },
   { name: "say-kinds", state: recording(sayView([S_TIMING, S_DEEPEN, S_SINCE, S_HUBSPOT])), expect: { ...SAY, say: { cards: 4, kinds: ["No está en tu conocimiento", "Respuesta", "Puedes preguntar", "Respuesta"], faded: 1 } } },
@@ -355,9 +355,9 @@ export const sayFixtures = [
   { name: "say-brief-prep", state: recording(sayView([], { contact: { name: "Carlos Cedres Garabal", company: "Chekin", first: false, lines: ["Quiere probar Vocify unos meses antes del free trial", "Preguntó si el sistema aprende al corregir sugerencias"], prep: { name: "Jorge, Vocify", goal: "Cerrar la demo de 15 minutos con Jorge como decisor y acordar la prueba de un par de meses antes del free trial.", pending: ["Enviar el informe pendiente.", "Compartir las opciones de precio."], unknowns: ["Equipo y usuarios", "Frecuencia de uso", "Impacto económico", "Alternativa actual", "Quién más decide", "Restricciones de compra"] }, prepState: null, fields: [] } })), steps: [".say-contact"], expect: { ...SAY, say: { peek: "brief", who: "Carlos Cedres Garabal", prep: "Cerrar la demo de 15 minutos con Jorge como decisor y acordar la prueba de un par de meses antes del free trial.", facts: 0, briefLines: 2 } } },
   // The contact's preparation in the type menu: first, with its mark; the call runs on it and Pasos are its milestones
   // (Carlos Cedres, Chekin: the real preparation built on 2026-12-01).
-  { name: "say-prep-menu", state: recording(sayView([], { contact: CARLOS, progress: progress({ playbook: { key: "closing", name: "Piloto con Jorge" }, steps: PREP_STEPS, data: [], goal: PREP_GOAL, missing: [], now: null }) }), { typeMenu: PREP_MENU }), steps: [".say-type-row .type-tag-button"], expect: { ...SAY, say: { menu: ["Piloto con Jorge", "Llamada en frío", "Demo y cierre"], typeChip: true } } },
-  { name: "say-prep-pasos", state: recording(sayView([], { contact: CARLOS, progress: progress({ playbook: { key: "closing", name: "Piloto con Jorge" }, steps: PREP_STEPS, data: [], goal: PREP_GOAL, missing: [], now: { kind: "step", id: "como_venden", say: null } }) }), { typeMenu: PREP_MENU }), steps: [PASOS], expect: { ...SAY, say: { panel: true, tab: "Pasos", typeChip: true, rows: 7 } } },
-  { name: "say-bar-prep", state: recording(sayView([], { contact: { name: "Carlos Cedres Garabal", company: "Chekin", first: false, lines: [], prep: { name: "Jorge, Vocify", goal: "Cerrar la demo de 15 minutos con Jorge como decisor", pending: [], unknowns: [] }, prepState: null, fields: [] } })), expect: { ...SAY, say: { contact: "Carlos Cedres Garabal", peek: null } } },
+  { name: "say-prep-menu", state: recording(sayView([], { contact: CARLOS, progress: progress({ playbook: { key: "closing", name: "Carlos Cedres Garabal, Chekin" }, steps: PREP_STEPS, data: [], goal: PREP_GOAL, missing: [], now: null }) }), { typeMenu: PREP_MENU }), steps: [".say-type-row .type-tag-button"], expect: { ...SAY, say: { menu: ["Carlos Cedres Garabal, Chekin", "Llamada en frío", "Demo y cierre"], typeChip: true } } },
+  { name: "say-prep-pasos", state: recording(sayView([], { contact: CARLOS, progress: progress({ playbook: { key: "closing", name: "Carlos Cedres Garabal, Chekin" }, steps: PREP_STEPS, data: [], goal: PREP_GOAL, missing: [], now: { kind: "step", id: "como_venden", say: null } }) }), { typeMenu: PREP_MENU }), steps: [PASOS], expect: { ...SAY, say: { panel: true, tab: "Pasos", typeChip: true, rows: 7 } } },
+  { name: "say-bar-prep", state: recording(sayView([], { contact: { name: "Carlos Cedres Garabal", company: "Chekin", first: false, lines: [], prep: { name: "Jorge, Vocify", goal: "Cerrar la demo de 15 minutos con Jorge como decisor", pending: [], unknowns: [] }, prepState: null, fields: [] } })), expect: { ...SAY, say: { contact: "Carlos", peek: null } } },
   // 2026-11-23: with nothing open the last card rests as its first line with the clock; the place never goes empty.
   { name: "say-resting", state: recording(sayView([S_TIMING, { ...S_QUOTE, outcome: "answered" }, { ...S_READ, outcome: "answered" }])), expect: { ...SAY, say: { history: "3", quiet: null } } },
   // Who the recording is with, changed during the call: nobody yet (a chip to choose), and a wrong one (Change in its panel).

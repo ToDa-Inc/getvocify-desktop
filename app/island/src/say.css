@@ -355,6 +355,10 @@ html:has(.side-stage), body:has(.side-stage) { overflow: hidden; }
 
 /* ---------- Pasos as one list (2026-11-16) ---------- */
 .say-type-row { flex: none; display: flex; align-items: center; height: 22px; padding: 4px 12px 0; box-sizing: border-box; min-width: 0; }
+/* On its own line the type (or the preparation's name) has the island's width: whole, not cut at 120px. */
+.say-type-row .type-tag-button { min-width: 0; max-width: 100%; }
+.say-type-row .type-tag { min-width: 0; max-width: 100%; }
+.say-type-row .type-tag-label { max-width: none; min-width: 0; }
 .say-tabs-row .live-tabs { flex: 1 1 auto; min-width: 0; }
 .say-steps-tab { gap: 1px; }
 .say-row { padding: 0 7px; }

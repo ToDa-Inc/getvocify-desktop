@@ -300,12 +300,13 @@ function SayBar({ onRespond, controls }: { onRespond: () => void; controls: Reac
           className="say-contact"
           data-on={ui.peek === "brief"}
           data-prep={live.contact.prep ? "true" : undefined}
-          title={live.contact.prep?.goal ?? say.contactHelp}
+          title={[live.contact.name, live.contact.prep?.goal ?? say.contactHelp].join("\n")}
           onClick={() => toggle("brief")}
         >
           {/* Prepared: the mark says so on the bar, without opening anything. */}
           {live.contact.prep ? <Target size={11} /> : <PersonIcon />}
-          <span>{live.contact.name}</span>
+          {/* The first name: the whole name (and the company) is on the line above and in the hover. */}
+          <span>{live.contact.name.trim().split(/\s+/)[0]}</span>
           <ChevronRight size={8} />
         </button>
       ) : state.recordingContact ? (

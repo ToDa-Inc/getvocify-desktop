@@ -1757,7 +1757,7 @@ function TypeControl({ menu, language, reduceMotion, listOpen, onOpenList, onUnd
   };
   if (!held) {
     return (
-      <button type="button" className="type-tag-button" title={title} onClick={open}>
+      <button type="button" className="type-tag-button" title={`${menu.title}\n${title}`} onClick={open}>
         <TypeTag menu={menu} />
       </button>
     );

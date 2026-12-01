@@ -5,6 +5,7 @@
 // on its own.
 // Under the notch since 2026-11-16 (`compact`): the island is as tall as its card; the panel under the tabs is closed
 // until the rep taps a tab (the same tab closes it); the call's own controls sit at the right of the bar.
+import { Target } from "../icons.tsx";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LiveWording } from "../../../core/liveWording.ts";
 import type { IslandAction, IslandState, LivePoint } from "../types.ts";
@@ -294,8 +295,16 @@ function SayBar({ onRespond, controls }: { onRespond: () => void; controls: Reac
       </button>
       <div className="grow" />
       {live.contact ? (
-        <button type="button" className="say-contact" data-on={ui.peek === "brief"} title={say.contactHelp} onClick={() => toggle("brief")}>
-          <PersonIcon />
+        <button
+          type="button"
+          className="say-contact"
+          data-on={ui.peek === "brief"}
+          data-prep={live.contact.prep ? "true" : undefined}
+          title={live.contact.prep?.goal ?? say.contactHelp}
+          onClick={() => toggle("brief")}
+        >
+          {/* Prepared: the mark says so on the bar, without opening anything. */}
+          {live.contact.prep ? <Target size={11} /> : <PersonIcon />}
           <span>{live.contact.name}</span>
           <ChevronRight size={8} />
         </button>

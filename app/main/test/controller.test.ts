@@ -2156,13 +2156,16 @@ test("the Qué decir view: its view, the cards' source turns and versions, a dee
   assert.deepEqual(live.asks.step, { seq: 1, kind: "step", id: "b", status: "ready", question: "¿Qué CRM usáis?" });
   assert.deepEqual(live.asks.rewrite, { seq: 4, pointId: "p1", status: "none" });
   assert.deepEqual(live.contact, { name: "Marta Ruiz", company: "Acme", first: false, lines: ["Hablasteis hace dos semanas."], prep: null, fields: [] });
-  // The preparation the call runs on and the type's «Campos»: a field without a value is dropped, never guessed.
+  // The call's preparation (goal, what is pending, what is not known yet; blank lines dropped) and the type's «Campos»:
+  // a field without a value is dropped, never guessed.
   t.controller.applyShellState({ liveBrain: wire({ view: "say", contact: {
-    name: "Marta Ruiz", lines: [], prep: { name: "Demo consultiva", goal: "Que ponga fecha" },
+    name: "Marta Ruiz", lines: [],
+    prep: { name: "Demo consultiva", goal: "Que ponga fecha", pending: ["Enviar el informe", " "], unknowns: ["Quién decide", 3] },
     fields: [{ label: "Number of Employees", value: "63" }, { label: "Vacío", value: " " }, "x"],
   } }) });
   assert.deepEqual(t.controller.state.live?.contact, {
-    name: "Marta Ruiz", company: null, first: false, lines: [], prep: { name: "Demo consultiva", goal: "Que ponga fecha" },
+    name: "Marta Ruiz", company: null, first: false, lines: [],
+    prep: { name: "Demo consultiva", goal: "Que ponga fecha", pending: ["Enviar el informe"], unknowns: ["Quién decide"] },
     fields: [{ label: "Number of Employees", value: "63" }],
   });
   t.controller.applyShellState({ liveBrain: wire({ view: "say", contact: { name: " ", first: true } }) });

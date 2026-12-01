@@ -79,6 +79,12 @@ export const IdCard = ({ size = 11, stroke = 2, style, className }: IconProps) =
 export const Mail = ({ size = 11, stroke = 2, style, className }: IconProps) => (
   <svg {...base(size, stroke, style, className)}><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></svg>
 );
+export const Target = ({ size = 11, stroke = 2, style, className }: IconProps) => (
+  <svg {...base(size, stroke, style, className)}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></svg>
+);
+export const Clock = ({ size = 10, stroke = 2, style, className }: IconProps) => (
+  <svg {...base(size, stroke, style, className)}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+);
 export const FileText = ({ size = 11, stroke = 2, style, className }: IconProps) => (
   <svg {...base(size, stroke, style, className)}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>
 );

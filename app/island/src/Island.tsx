@@ -3,7 +3,7 @@ import { backgroundLine, cornerRadius, earWidth, islandSize, offerBriefLines, sh
 import { JobsBadge, JobsLine, jobsIndicator } from "./Background.tsx";
 import { levelsStore } from "./levels.ts";
 import { elapsedSeconds, fadedLevel, finishLine, formatElapsed, helpText, transcriptText, turnParts, turnPlainText } from "./helpers.ts";
-import { AlertCircle, ArrowDown, ArrowUpRight, Building, Calendar, Check, CheckCircle, ChevronDown, Close, Copy, ExclamationCircle, FileText, Keypad, Mail, Mic, MicSlash, Pause, Phone, PhoneDown, PhoneOutline, Play, Sparkle, Trash, UserRound, Video, Waveform } from "./icons.tsx";
+import { Target, AlertCircle, ArrowDown, ArrowUpRight, Building, Calendar, Check, CheckCircle, ChevronDown, Close, Copy, ExclamationCircle, FileText, Keypad, Mail, Mic, MicSlash, Pause, Phone, PhoneDown, PhoneOutline, Play, Sparkle, Trash, UserRound, Video, Waveform } from "./icons.tsx";
 import { briefWhen, CallWording, PhoneFormat, type BriefKind, type BriefLine, type CompanyBrief, type DialIslandState, type OnScreenBrief, type OnScreenCall } from "../../core/callIsland.ts";
 import { MeetingWording, type IslandMeeting } from "../../core/meetingHeadsUp.ts";
 import { ProposalWording, type Language } from "../../core/typeProposal.ts";
@@ -991,6 +991,21 @@ export function OpenIsland({ state, act, compact = false, onPopupExtent }: { sta
       </div>}
       {typeAnchor && menu && (
         <FloatMenu anchor={typeAnchor} width={190} maxHeight={groupedMenuHeight(menu)} onClose={closeType} onExtent={onPopupExtent} label="Call type">
+          {menu.prep ? (
+            // The contact's preparation first: the call runs on it, its milestones are the steps.
+            <>
+              <MenuRow
+                icon={<Target size={11} />}
+                label={menu.prep.label}
+                selected={menu.prep.checked}
+                onPick={() => {
+                  act({ name: "pickCallType", key: menu.prep!.key });
+                  setTypeAnchor(null);
+                }}
+              />
+              <div className="hairline menu-divider" />
+            </>
+          ) : null}
           {menu.channel?.groups ? (
             // One list: each channel's types under its heading (a type of both is under both), then the ones of no channel.
             <>
@@ -1661,8 +1676,9 @@ function groupedMenuHeight(menu: TypeMenuView | null): number | undefined {
   const groups = menu?.channel?.groups?.filter((group) => group.rows.length > 0);
   if (!groups) return undefined;
   const general = menu?.channel?.general?.length ?? 0;
-  const rows = groups.reduce((sum, group) => sum + group.rows.length, 0) + general;
-  const dividers = groups.length - 1 + (general > 0 ? 1 : 0);
+  const prep = menu?.prep ? 1 : 0;
+  const rows = groups.reduce((sum, group) => sum + group.rows.length, 0) + general + prep;
+  const dividers = groups.length - 1 + (general > 0 ? 1 : 0) + prep;
   return Math.min(440, rows * 26 + groups.length * 22 + dividers * 9 + 8 + 2);
 }
 
@@ -1742,7 +1758,8 @@ function TypeControl({ menu, language, reduceMotion, listOpen, onOpenList, onUnd
 
 function TypeTag({ menu }: { menu: TypeMenuView }) {
   return (
-    <span className="type-tag" data-placeholder={menu.placeholder}>
+    <span className="type-tag" data-placeholder={menu.placeholder} data-prep={menu.prep?.checked ? "true" : undefined}>
+      {menu.prep?.checked ? <Target size={10} /> : null}
       <span className="type-tag-label">{menu.title}</span>
       <ChevronDown size={7} stroke={3.6} />
     </span>

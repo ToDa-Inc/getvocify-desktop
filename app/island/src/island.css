@@ -164,6 +164,8 @@ button:focus, button:focus-visible, textarea:focus { outline: none; }
 .type-tag-button { padding: 0; }
 .type-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; color: var(--secondary); transition: color 120ms, opacity 120ms; }
 .type-tag[data-placeholder="true"] { opacity: 0.8; }
+.type-tag[data-prep="true"] { gap: 5px; color: var(--text); }
+.type-tag[data-prep="true"] > svg:first-child { color: var(--beige); }
 .type-tag-button:hover .type-tag { color: var(--text); opacity: 1; }
 .type-tag-label { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Types by channel: "Llamada · Cold call", the channel in the tag's own colour, never truncated (one short word). */

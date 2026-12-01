@@ -10,7 +10,7 @@ import { clockLabel, markKey, type Todo } from "../live/model.ts";
 import { useSay } from "./context.ts";
 import { ContactPicker } from "../ContactPicker.tsx";
 import { MenuRow } from "../FloatMenu.tsx";
-import { FileText } from "../icons.tsx";
+import { Clock, Target } from "../icons.tsx";
 
 /** A question asked for from Pasos is prepared from the call before it shows. When the dashboard has none (or no answer
  * comes in this long), a data item gets the question written from its good answer; a step gets nothing: its playbook
@@ -121,7 +121,19 @@ function Brief() {
         {pick ? <button type="button" className="small-action say-panel-action" title={say.addContactHelp} onClick={() => setChoosing(true)}>{say.changeContact}</button> : null}
       </div>
       {contact.prep ? (
-        <div className="say-prep" title={contact.prep.goal ?? ""}><FileText size={11} /><span>{contact.prep.name}</span></div>
+        // The preparation: what this conversation is for, what is open with them, what is not known yet. Context, never
+        // a script: no steps or lines to read.
+        <div className="say-prep">
+          <div className="say-prep-goal"><Target size={11} /><span>{contact.prep.goal ?? contact.prep.name}</span></div>
+          {contact.prep.pending.map((line) => (
+            <div key={line} className="say-prep-line"><Clock size={10} /><span>{line}</span></div>
+          ))}
+          {contact.prep.unknowns.length > 0 ? (
+            <div className="say-prep-chips">
+              {contact.prep.unknowns.map((label) => <span key={label} className="say-prep-chip">{label}</span>)}
+            </div>
+          ) : null}
+        </div>
       ) : null}
       {fields.length > 0 ? (
         <div className="say-resumen say-who-fields">

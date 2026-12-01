@@ -463,7 +463,12 @@ export class IslandController {
     const noted = this.proposal.note;
     const label = noted && this.liveType.options.find((option) => option.key === noted.key)?.label;
     const note = noted && label ? { id: noted.id, kind: noted.kind, label } : null;
-    return { title, placeholder: menu.placeholder, proposed: menu.placeholder ? false : this.liveType.proposed, rows: menu.rows, channel, note };
+    // The contact's preparation is its own row, first; running on it is no guess of Vocify's to correct.
+    const own = this.liveType.prep;
+    const prep = own ? { key: own.key, label: own.label, checked: this.liveType.selected === own.key } : null;
+    const rows = own ? menu.rows.filter((row) => row.key !== own.key) : menu.rows;
+    const proposed = menu.placeholder || prep?.checked ? false : this.liveType.proposed;
+    return { title, placeholder: menu.placeholder, proposed, rows, channel, note, prep };
   }
 
   private micNoteEnded(): void {

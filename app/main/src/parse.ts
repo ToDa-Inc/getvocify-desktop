@@ -163,6 +163,8 @@ export type LiveType = {
   proposed: boolean;
   options: { key: string; label: string }[];
   channel: LiveChannel | null;
+  /** The contact's preparation, offered first: the call runs on it (its milestones are the steps). */
+  prep: { key: string; label: string } | null;
 };
 
 const CHANNEL_KINDS: readonly string[] = ["call", "meeting"];
@@ -201,7 +203,8 @@ export function parseLiveType(raw: unknown): LiveType | null {
   if (!isRaw(raw)) return null;
   const options = labelled(raw.options);
   if (options.length === 0) return null;
-  return { selected: str(raw.selected) ?? null, proposed: bool(raw.proposed) ?? false, options, channel: parseLiveChannel(raw.channel) };
+  const prep = isRaw(raw.prep) && str(raw.prep.key) && nonBlank(raw.prep.label) ? { key: str(raw.prep.key)!, label: nonBlank(raw.prep.label)! } : null;
+  return { selected: str(raw.selected) ?? null, proposed: bool(raw.proposed) ?? false, options, channel: parseLiveChannel(raw.channel), prep };
 }
 
 /** A draft is the loading state; a card with no answer keeps its filler line; nothing at all is no card. */
@@ -463,7 +466,13 @@ function parseLiveContact(raw: unknown): LiveContact | null {
   if (!isRaw(raw)) return null;
   const name = nonBlank(raw.name);
   if (!name) return null;
-  const prep = isRaw(raw.prep) && nonBlank(raw.prep.name) ? { name: nonBlank(raw.prep.name)!, goal: nonBlank(raw.prep.goal) } : null;
+  const prep = isRaw(raw.prep) && nonBlank(raw.prep.name)
+    ? {
+      name: nonBlank(raw.prep.name)!, goal: nonBlank(raw.prep.goal),
+      pending: strings(raw.prep.pending).map((line) => line.trim()).filter(Boolean).slice(0, 5),
+      unknowns: strings(raw.prep.unknowns).map((line) => line.trim()).filter(Boolean).slice(0, 6),
+    }
+    : null;
   const fields = (Array.isArray(raw.fields) ? raw.fields : [])
     .map((f) => (isRaw(f) && nonBlank(f.label) && nonBlank(f.value) ? { label: nonBlank(f.label)!, value: nonBlank(f.value)! } : null))
     .filter((f): f is { label: string; value: string } => f !== null);

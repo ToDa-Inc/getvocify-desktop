@@ -65,7 +65,8 @@ export type ChannelMenuView = {
 /** A type Vocify just set or changed, announced in the tag for a few seconds: `change` can be undone. */
 export type TypeNoteView = { id: number; kind: "propose" | "change"; label: string };
 /** `proposed`: the type is Vocify's, from the conversation. `note`: it was just set or changed and the tag says so. */
-export type TypeMenuView = { title: string; placeholder: boolean; proposed: boolean; rows: TypeMenuRow[]; channel?: ChannelMenuView | null; note?: TypeNoteView | null };
+/** `prep`: the contact's preparation, first in the menu with its mark; ticked when the call runs on it. */
+export type TypeMenuView = { title: string; placeholder: boolean; proposed: boolean; rows: TypeMenuRow[]; channel?: ChannelMenuView | null; note?: TypeNoteView | null; prep?: TypeMenuRow | null };
 
 /** Where the recording that just ended is, as the dashboard reports it. */
 export type Finish = { step: "stopping" | "uploading" | "failed" | "skipped"; message: string | null };
@@ -161,8 +162,9 @@ export type LiveContact = {
   company: string | null;
   first: boolean;
   lines: string[];
-  /** The preparation the call runs on (it replaces the type's playbook): its name and goal. */
-  prep?: { name: string; goal: string | null } | null;
+  /** The preparation of this call (context and intent added to the type's playbook, never a script): its goal, what is
+   * pending with them and what is not known yet. */
+  prep?: { name: string; goal: string | null; pending: string[]; unknowns: string[] } | null;
   /** The current values of the call type's «Campos» for them, as the brain reads them. */
   fields?: { label: string; value: string }[];
 };

@@ -64,6 +64,8 @@ contextBridge.exposeInMainWorld("vocifyDesktop", {
     onCallType: on("call:type"),
     // Types by channel: the channel the rep switched to in the island ({ kind: "call" | "meeting" }).
     onCallChannel: on("call:channel"),
+    // Whose live help the call gets, picked in the island's call menu ({ key: demo buyer id | null }).
+    onCallProfile: on("call:profile"),
     onPostCallAction: on("postcall:action"),
     // The live call assistant's asks and marks from the island ({ type: "responder" | "preguntar" | "resumen" | "tick" | "untick" | "dismiss" | "tab", ... }).
     onLiveAction: on("livebrain:action"),

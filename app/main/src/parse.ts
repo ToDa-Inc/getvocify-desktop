@@ -158,6 +158,8 @@ export type LiveChannel = {
   groups?: LiveChannelGroup[];
   general?: { key: string; label: string }[];
 };
+export type LiveProfiles = { selected: string | null; options: { key: string | null; label: string; detail: string | null }[] };
+
 export type LiveType = {
   selected: string | null;
   proposed: boolean;
@@ -165,7 +167,20 @@ export type LiveType = {
   channel: LiveChannel | null;
   /** The contact's preparation, offered first: the call runs on it (its milestones are the steps). */
   prep: { key: string; label: string } | null;
+  /** Switched-on demo buyers, after the company's own (key null): whose live help the call gets. */
+  profiles: LiveProfiles | null;
 };
+
+/** The menu's "whose help" section: the company's own and each switched-on demo buyer; null with no buyer to offer. */
+function parseLiveProfiles(raw: unknown): LiveProfiles | null {
+  if (!isRaw(raw)) return null;
+  const options = list(raw.options)
+    .map((option) => ({ key: str(option.key) ?? null, label: str(option.label) ?? "", detail: str(option.detail) ?? null }))
+    .filter((option) => option.label !== "");
+  if (!options.some((option) => option.key !== null)) return null;
+  const selected = str(raw.selected) ?? null;
+  return { selected: options.some((option) => option.key === selected) ? selected : null, options };
+}
 
 const CHANNEL_KINDS: readonly string[] = ["call", "meeting"];
 
@@ -204,7 +219,7 @@ export function parseLiveType(raw: unknown): LiveType | null {
   const options = labelled(raw.options);
   if (options.length === 0) return null;
   const prep = isRaw(raw.prep) && str(raw.prep.key) && nonBlank(raw.prep.label) ? { key: str(raw.prep.key)!, label: nonBlank(raw.prep.label)! } : null;
-  return { selected: str(raw.selected) ?? null, proposed: bool(raw.proposed) ?? false, options, channel: parseLiveChannel(raw.channel), prep };
+  return { selected: str(raw.selected) ?? null, proposed: bool(raw.proposed) ?? false, options, channel: parseLiveChannel(raw.channel), prep, profiles: parseLiveProfiles(raw.profiles) };
 }
 
 /** A draft is the loading state; a card with no answer keeps its filler line; nothing at all is no card. */

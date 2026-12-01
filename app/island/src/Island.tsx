@@ -1074,6 +1074,27 @@ export function OpenIsland({ state, act, compact = false, onPopupExtent }: { sta
               ))}
             </>
           )}
+          {menu.profiles && (
+            // Whose live help the call gets: the company's own, or a demo buyer switched on for demos.
+            <>
+              <div className="hairline menu-divider" />
+              <div className="menu-heading">
+                <Building size={10} />
+                <span>{es ? "Ayuda como" : "Help as"}</span>
+              </div>
+              {menu.profiles.rows.map((row) => (
+                <MenuRow
+                  key={row.key ?? "own"}
+                  label={row.label}
+                  selected={row.checked}
+                  onPick={() => {
+                    act({ name: "pickProfile", key: row.key });
+                    setTypeAnchor(null);
+                  }}
+                />
+              ))}
+            </>
+          )}
         </FloatMenu>
       )}
       {state.keypadOpen && state.dial?.phase === "active" && keypadAnchor && (
@@ -1674,12 +1695,23 @@ const TYPE_NOTE_FOLD_MS = 180;
  * left to scroll. Undefined keeps the plain list's height. */
 function groupedMenuHeight(menu: TypeMenuView | null): number | undefined {
   const groups = menu?.channel?.groups?.filter((group) => group.rows.length > 0);
-  if (!groups) return undefined;
+  if (!groups) {
+    // The flat menu sizes itself, unless it carries the "whose help" section: then count it all.
+    const profiles = menu?.profiles?.rows.length ?? 0;
+    if (!menu || profiles === 0) return undefined;
+    const channelRows = menu.channel?.rows.length ?? 0;
+    const prepRow = menu.prep ? 1 : 0;
+    const rows = channelRows + prepRow + menu.rows.length + profiles;
+    const dividers = (channelRows > 0 ? 1 : 0) + prepRow + 1;
+    return Math.min(440, rows * 26 + 22 + dividers * 9 + 8 + 2);
+  }
   const general = menu?.channel?.general?.length ?? 0;
   const prep = menu?.prep ? 1 : 0;
-  const rows = groups.reduce((sum, group) => sum + group.rows.length, 0) + general + prep;
-  const dividers = groups.length - 1 + (general > 0 ? 1 : 0) + prep;
-  return Math.min(440, rows * 26 + groups.length * 22 + dividers * 9 + 8 + 2);
+  // The "whose help" section: a divider, its heading and a row each.
+  const profiles = menu?.profiles?.rows.length ?? 0;
+  const rows = groups.reduce((sum, group) => sum + group.rows.length, 0) + general + prep + profiles;
+  const dividers = groups.length - 1 + (general > 0 ? 1 : 0) + prep + (profiles > 0 ? 1 : 0);
+  return Math.min(440, rows * 26 + (groups.length + (profiles > 0 ? 1 : 0)) * 22 + dividers * 9 + 8 + 2);
 }
 
 function TypeControl({ menu, language, reduceMotion, listOpen, onOpenList, onUndo }: {
@@ -1757,10 +1789,12 @@ function TypeControl({ menu, language, reduceMotion, listOpen, onOpenList, onUnd
 }
 
 function TypeTag({ menu }: { menu: TypeMenuView }) {
+  // A demo buyer picked for the call: the tag says whose help it is, so a demo never passes for the company's own call.
+  const buyer = menu.profiles?.selected ? menu.profiles.rows.find((row) => row.key === menu.profiles?.selected)?.label : null;
   return (
     <span className="type-tag" data-placeholder={menu.placeholder} data-prep={menu.prep?.checked ? "true" : undefined}>
-      {menu.prep?.checked ? <Target size={10} /> : null}
-      <span className="type-tag-label">{menu.title}</span>
+      {buyer ? <Building size={8} /> : menu.prep?.checked ? <Target size={10} /> : null}
+      <span className="type-tag-label">{buyer ?? menu.title}</span>
       <ChevronDown size={7} stroke={3.6} />
     </span>
   );

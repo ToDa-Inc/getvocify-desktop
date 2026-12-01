@@ -468,7 +468,14 @@ export class IslandController {
     const prep = own ? { key: own.key, label: own.label, checked: this.liveType.selected === own.key } : null;
     const rows = own ? menu.rows.filter((row) => row.key !== own.key) : menu.rows;
     const proposed = menu.placeholder || prep?.checked ? false : this.liveType.proposed;
-    return { title, placeholder: menu.placeholder, proposed, rows, channel, note, prep };
+    const offered = this.liveType.profiles;
+    const profiles = offered
+      ? {
+          selected: offered.selected,
+          rows: offered.options.map((option) => ({ ...option, checked: option.key === offered.selected })),
+        }
+      : null;
+    return { title, placeholder: menu.placeholder, proposed, rows, channel, note, prep, profiles };
   }
 
   private micNoteEnded(): void {
@@ -539,6 +546,8 @@ export class IslandController {
         return this.pickMic(action.mic);
       case "pickChannel":
         return this.pickChannel(action.kind);
+      case "pickProfile":
+        return this.pickProfile(action.key);
       case "toggleLiveHelp":
         return this.effects.emit("shell:command", this.current.liveHelp === false ? "assist-on" : "assist-off");
       case "voice":
@@ -1144,6 +1153,16 @@ export class IslandController {
     const key = this.proposal.undo();
     if (key === null) return;
     this.pickCallType(key);
+  }
+
+  /** Whose live help this call gets (null: the company's own). Ticked at once; the dashboard keeps it for the call. */
+  private pickProfile(key: string | null): void {
+    const live = this.liveType;
+    if (!live?.profiles) return;
+    const next = key !== null && live.profiles.options.some((option) => option.key === key) ? key : null;
+    this.liveType = { ...live, profiles: { ...live.profiles, selected: next } };
+    this.set({ typeMenu: this.typeMenuView() });
+    this.effects.emit("call:profile", { key: next });
   }
 
   /** Types by channel: the channel the rep switched to. Shown at once; the dashboard sends back the

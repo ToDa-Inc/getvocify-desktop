@@ -65,8 +65,11 @@ export type ChannelMenuView = {
 /** A type Vocify just set or changed, announced in the tag for a few seconds: `change` can be undone. */
 export type TypeNoteView = { id: number; kind: "propose" | "change"; label: string };
 /** `proposed`: the type is Vocify's, from the conversation. `note`: it was just set or changed and the tag says so. */
+/** Whose live help the call gets: the company's own (key null) or a demo buyer switched on in Ajustes > Comprador demo.
+ * Only when the dashboard sends switched-on buyers; `selected` names the picked buyer (null: the company's own). */
+export type ProfileMenuView = { selected: string | null; rows: { key: string | null; label: string; detail: string | null; checked: boolean }[] };
 /** `prep`: the contact's preparation, first in the menu with its mark; ticked when the call runs on it. */
-export type TypeMenuView = { title: string; placeholder: boolean; proposed: boolean; rows: TypeMenuRow[]; channel?: ChannelMenuView | null; note?: TypeNoteView | null; prep?: TypeMenuRow | null };
+export type TypeMenuView = { title: string; placeholder: boolean; proposed: boolean; rows: TypeMenuRow[]; channel?: ChannelMenuView | null; note?: TypeNoteView | null; prep?: TypeMenuRow | null; profiles?: ProfileMenuView | null };
 
 /** Where the recording that just ended is, as the dashboard reports it. */
 export type Finish = { step: "stopping" | "uploading" | "failed" | "skipped"; message: string | null };
@@ -419,6 +422,7 @@ export type IslandAction =
   /** Undo on "Cambia a ...": back to the type before, now the rep's. */
   | { name: "undoCallType" }
   | { name: "pickChannel"; kind: "call" | "meeting" }
+  | { name: "pickProfile"; key: string | null }
   /** The mic to record with; null follows the system's default. */
   | { name: "pickMic"; mic: MicDevice | null }
   | { name: "toggleLiveHelp" }

@@ -952,6 +952,38 @@ test("without a channel (an older dashboard) the menu is the type alone, as befo
   assert.equal(t.controller.state.typeMenu?.channel, null);
 });
 
+const WITH_BUYERS = {
+  selected: "demo",
+  proposed: false,
+  options: [{ key: "demo", label: "Demo" }],
+  profiles: {
+    selected: null,
+    options: [{ key: null, label: "Vocify" }, { key: "b1", label: "Implemental Systems", detail: "Ramón Castillo · INDOTEL" }],
+  },
+};
+
+test("demo buyers: the menu offers whose help the call gets, the company's own ticked until the rep picks a buyer", () => {
+  const t = recording();
+  t.controller.applyShellState({ liveType: WITH_BUYERS });
+  let profiles = t.controller.state.typeMenu?.profiles;
+  assert.deepEqual(profiles?.rows.map((row) => [row.key, row.checked]), [[null, true], ["b1", false]]);
+  t.controller.act({ name: "pickProfile", key: "b1" });
+  profiles = t.controller.state.typeMenu?.profiles;
+  assert.equal(profiles?.selected, "b1");
+  assert.deepEqual(t.last("call:profile"), { key: "b1" });
+  t.controller.act({ name: "pickProfile", key: null });
+  assert.deepEqual(t.last("call:profile"), { key: null });
+});
+
+test("demo buyers: a buyer that is not offered is never picked, and no buyer is no section", () => {
+  const t = recording();
+  t.controller.applyShellState({ liveType: WITH_BUYERS });
+  t.controller.act({ name: "pickProfile", key: "someone-else" });
+  assert.deepEqual(t.last("call:profile"), { key: null });
+  t.controller.applyShellState({ liveType: { ...WITH_BUYERS, profiles: { selected: null, options: [{ key: null, label: "Vocify" }] } } });
+  assert.equal(t.controller.state.typeMenu?.profiles, null);
+});
+
 test("a live type with no options is no menu, and clearing it removes the menu", () => {
   const t = recording();
   t.controller.applyShellState({ liveType: { selected: null, proposed: false, options: [] } });

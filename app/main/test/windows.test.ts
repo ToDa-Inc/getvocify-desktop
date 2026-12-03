@@ -85,6 +85,31 @@ test("any app that takes the microphone is a call, a softphone Vocify has never 
   assert.equal(pickCaller([use("chrome.exe", NOW - 5000), use("Ringover.exe", NOW - 5000)], options)?.name, "Ringover", "an app before a browser");
 });
 
+test("a Store app Vocify does not know is named by its package without the publisher's code", () => {
+  const options = { now: NOW, settleMs: 300, ownExePath: null };
+  const ringover = pickCaller(parseMicConsent(store("51849KM94.Ringover_m8zfe450pjjp8", NOW - 5000, 0)), options);
+  assert.equal(ringover?.name, "Ringover", "not \"51849km94 ringover\" (2026-12-02)");
+  assert.equal(ringover?.appId, "51849km94.ringover_m8zfe450pjjp8", "still watched by its package for the hang-up");
+  assert.equal(pickCaller(parseMicConsent(store("91750D7E.Slack_8she8kybcnzg4", NOW - 5000, 0)), options)?.name, "Slack");
+  assert.equal(genericCallApp({ exe: "dialer.exe", path: null })?.name, "Dialer", "a capture session with no path keeps its own name");
+});
+
+test("a Store app's icon comes from its running executable, when the capture sessions give its path", () => {
+  const options = { now: NOW, settleMs: 300, ownExePath: null };
+  const record = parseMicConsent(store("51849KM94.Ringover_m8zfe450pjjp8", NOW - 5000, 0));
+  const exe = "C:\\Program Files\\WindowsApps\\51849KM94.Ringover_3.4.1.0_x64__m8zfe450pjjp8\\app\\Ringover.exe";
+  const sessions = new CaptureSessions();
+  sessions.update([{ pid: 7, app: "Ringover", path: exe, id: "r1" }], NOW - 5000);
+  const caller = pickCaller([...record, ...sessions.uses()], options);
+  assert.equal(caller?.name, "Ringover");
+  assert.equal(caller?.appId, "51849km94.ringover_m8zfe450pjjp8", "the record's package stays the call");
+  assert.equal(caller?.path, exe);
+  assert.equal(pickCaller(record, options)?.path, null, "no executable seen: no path, no icon");
+  const other = new CaptureSessions();
+  other.update([{ pid: 8, app: "Ringover", path: "C:\\Program Files\\WindowsApps\\12345AB.Ringover_1.0.0.0_x64__aaaaaaaaaaaaa\\Ringover.exe", id: "r2" }], NOW - 5000);
+  assert.equal(pickCaller([...record, ...other.uses()], options)?.path, null, "another publisher's package is not this app");
+});
+
 test("apps that keep the mic open for something else, and Windows itself, are not calls", () => {
   const options = { now: NOW, settleMs: 300 };
   for (const exe of ["krisp.exe", "NVIDIA Broadcast.exe", "obs64.exe", "Granola.exe", "Wispr Flow.exe", "voicemeeter.exe", "Vocify.exe"]) {

@@ -300,9 +300,11 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
       const image = await app.getFileIcon(path, { size: "normal" });
       if (!image.isEmpty()) dataUrl = image.resize({ width: 36, height: 36 }).toDataURL();
     } catch {
-      // No icon for this app (a Store app has no executable path): the island draws its generic mark.
+      // No icon for this app: the island draws its generic mark.
     }
     icons.set(path, dataUrl);
+    // Once per app: whether the island shows its icon (a Store app's comes from its running executable, see pickCaller).
+    log(`call app icon: ${dataUrl ? "from" : "none for"} ${path.split(/[\\/]/).pop()}`);
     return dataUrl;
   };
 
@@ -621,15 +623,18 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
     island.setIgnoreMouseEvents(!reach);
     // Once the window is click-through the page gets no pointer leave: the cursor leaving is told to it from here.
     if (!reach) island.webContents.send("island:cursor-left");
-    // A rep's pill that takes no clicks: where the cursor and the pill were each time the window started or stopped
-    // taking them (the first few per launch).
+    // A rep's island that takes no clicks (2026-12-02: a rep's Record took none for hours): where the cursor, the window
+    // and each area the page drew (the pill, then the open card) were each time the window started or stopped taking them.
+    // The first few of each detected call, so the call a rep says took no click is in the log.
     if (reachLogs < 40) {
       reachLogs += 1;
-      const box = sideHits.boxes[0];
-      log(`pill input: ${reach ? "takes clicks" : "click-through"} at cursor ${x},${y} in window ${at.width}x${at.height}; pill ${box ? `${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}x${Math.round(box.height)}` : "none"}${sideHits.hold ? ", held" : ""}`);
+      log(`pill input: ${reach ? "takes clicks" : "click-through"} at cursor ${x},${y} in window ${at.width}x${at.height} at ${at.x},${at.y}; areas ${areasText()}${sideHits.hold ? ", held" : ""}`);
     }
   };
   let reachLogs = 0;
+  let shownKind: IslandState["mode"]["kind"] | null = null;
+  const areasText = () =>
+    sideHits.boxes.map((box) => `${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}x${Math.round(box.height)}`).join(" + ") || "none";
   const stopReaching = () => {
     if (sideReach) clearInterval(sideReach);
     sideReach = null;
@@ -889,6 +894,9 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
 
   function pushState(state: IslandState): void {
     trace?.(state);
+    // Each detected call gets its own lines of where the island took clicks (reachFromCursor).
+    if (state.mode.kind === "call" && shownKind !== "call") reachLogs = 0;
+    shownKind = state.mode.kind;
     // Every state the island shows during a call counts as activity for the quiet period before an update.
     quietForUpdate();
     followSpeakers(state);
@@ -1204,7 +1212,7 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
       boxes: Array.isArray(boxes) ? boxes.slice(0, 8).filter(finite) : [],
       hold: hold === true,
     };
-    if (sideHits.boxes.length !== before) log(`pill input: the page drew ${sideHits.boxes.length} pill area(s)`);
+    if (sideHits.boxes.length !== before) log(`pill input: the page drew ${sideHits.boxes.length} pill area(s): ${areasText()}`);
   });
   // A pill dragged onto another screen takes the window with it: the page keeps drawing it under the pointer.
   ipcMain.on("island:pill-drag", (event, x: unknown, y: unknown) => {

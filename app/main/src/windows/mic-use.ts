@@ -127,7 +127,10 @@ export const NOT_A_CALL = /vocify|krisp|nvidia broadcast|rtx voice|voicemeeter|v
 export function genericCallApp(use: Pick<MicUse, "exe" | "path">): CallApp | null {
   const where = (use.path ?? "").replace(/\//g, "\\").toLowerCase();
   if (where.includes("\\windows\\")) return null;
-  const base = (use.exe.split(/[\\/]/).pop() ?? use.exe).replace(/\.exe$/i, "").replace(/_[a-z0-9]{13}$/i, "");
+  let base = (use.exe.split(/[\\/]/).pop() ?? use.exe).replace(/\.exe$/i, "").replace(/_[a-z0-9]{13}$/i, "");
+  // A Store app is named by its package, which starts with its publisher's code ("51849KM94.Ringover"): its name is the
+  // last part ("Ringover").
+  if (!use.path && !/\.exe$/i.test(use.exe)) base = base.slice(base.lastIndexOf(".") + 1);
   if (!base || NOT_A_CALL.test(base) || NOT_A_CALL.test(where)) return null;
   const name = base.replace(/[._-]+/g, " ").trim();
   return { name: name.charAt(0).toUpperCase() + name.slice(1), browser: false };
@@ -154,7 +157,22 @@ export function pickCaller(uses: MicUse[], options: { now: number; settleMs: num
     candidates.push({ name: app.name, appId: use.exe, path: use.path, browser: app.browser, source: use.source ?? "registry" });
   }
   candidates.sort((a, b) => Number(a.browser) - Number(b.browser));
-  return candidates[0] ?? null;
+  const caller = candidates[0] ?? null;
+  // A Store app's record has no path, so no icon: its running executable, seen by the capture sessions, gives it one.
+  if (caller && !caller.path) caller.path = storeAppPath(caller.appId, uses);
+  return caller;
+}
+
+/**
+ * The executable of a Store app from its package family name ("51849KM94.Ringover_m8zfe450pjjp8"), when another use
+ * has its path: a Store app is installed in a folder "<name>_<version>_<architecture>_<resource>_<publisher id>".
+ */
+export function storeAppPath(familyName: string, uses: MicUse[]): string | null {
+  const family = /^(.+)_([a-z0-9]{13})$/i.exec(familyName.toLowerCase());
+  if (!family) return null;
+  const [, name, publisher] = family;
+  const installed = (path: string) => path.toLowerCase().split(/[\\/]/).some((part) => part.startsWith(`${name}_`) && part.endsWith(`_${publisher}`));
+  return uses.find((use) => use.path && installed(use.path))?.path ?? null;
 }
 
 export type MicWatcherDeps = {

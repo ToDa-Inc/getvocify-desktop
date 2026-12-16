@@ -317,12 +317,22 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
   const someApp = (caller: Caller | null): CallSource | null => (caller ? new CallSource(caller.name?.trim() || "Call app", null) : null);
   // Mac: the page a browser on the microphone shows is what the call is (a Meet tab, a dialer), in any of its windows.
   // A slow or refused read names nothing rather than holding the island back.
+  // The page that named the call while this browser holds the mic: a later read that names nothing (too slow on a busy
+  // Mac) keeps it. 2026-12-16: a Meet named at the offer was read again at Record, timed out, and became a HubSpot phone
+  // call from the contact page left open 5 min before: wrong contact, and the meeting's voices never told apart.
+  let namedPage: { appId: string; source: CallSource } | null = null;
   const macCallPage = async (appId: string | null | undefined): Promise<CallSource | null> => {
     const reader = os.crmScreenReader;
     if (platform !== "darwin" || !appId || !reader.callPages || !reader.isBrowser(appId)) return null;
     const pages = await Promise.race([reader.callPages(appId), new Promise<null>((done) => setTimeout(() => done(null), 2000).unref())]);
-    const source = pages && pages.length > 0 ? CallSource.page(pages) : null;
-    return source && source.name !== "HubSpot" ? source : null;
+    const read = pages && pages.length > 0 ? CallSource.page(pages) : null;
+    const source = read && read.name !== "HubSpot" ? read : null;
+    if (source) namedPage = { appId, source };
+    else if (namedPage?.appId === appId) {
+      log(`call page: this read named nothing, still ${namedPage.source.name}`);
+      return namedPage.source;
+    }
+    return source;
   };
 
   /* ---------- the island's brain ---------- */
@@ -1284,6 +1294,8 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
       browserCalls.released();
       unnamedPages = null;
       told = detected ? "app" : "none";
+      // The call that page named is over once its browser lets go of the mic.
+      if (namedPage && namedPage.appId !== detected?.appId) namedPage = null;
       // A browser on a Mac is named by the tab that is the call ("Google Meet"); with none, "Google Chrome call" would be a
       // guess, and the island says "Call in progress" instead.
       const page = detected?.browser ? await macCallPage(detected.appId) : null;

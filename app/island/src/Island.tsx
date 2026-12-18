@@ -481,7 +481,7 @@ const BRIEF_KIND_LABEL: Record<BriefKind, string> = {
   note: "Note",
   meeting: "Meeting",
   task: "Task",
-  vocify_conversation: "Vocify conversation",
+  vocify_conversation: "Shark conversation",
   company: "Company",
 };
 
@@ -568,7 +568,7 @@ function IdleMenu({
           <div className="grow" />
         </>
       )}
-      <IconButton help="Open Vocify" onClick={() => act({ name: "openApp" })}>
+      <IconButton help="Open Shark" onClick={() => act({ name: "openApp" })}>
         <ArrowUpRight size={12} />
       </IconButton>
     </Offer>
@@ -664,7 +664,7 @@ function FinishingMenu({ finish, act }: { finish: IslandState["finish"]; act: Ac
       <div className="grow" />
       {finish?.step === "failed" && (
         <>
-          <PrimaryActionButton title="Open Vocify" help="See the meeting in Vocify" onClick={() => act({ name: "openApp" })}>
+          <PrimaryActionButton title="Open Shark" help="See the meeting in Shark" onClick={() => act({ name: "openApp" })}>
             <ArrowUpRight size={9} />
           </PrimaryActionButton>
           <IconButton help="Dismiss" onClick={() => act({ name: "dismissFinish" })}>
@@ -686,7 +686,7 @@ function dialLine(dial: DialIslandState | null): string | undefined {
 /** The phone beside the mark: the CRM contact on screen can be called. Dimmed when it can't; the confirm row says why. */
 /** Where the call icon would be: macOS won't let Vocify read the browser in front, so it can't offer a call. */
 export function BlockedGlyph({ browser, onClick }: { browser: string; onClick: () => void }) {
-  const help = `Vocify can't see your ${browser} tabs`;
+  const help = `Shark can't see your ${browser} tabs`;
   return (
     <button
       type="button"
@@ -708,11 +708,11 @@ function CrmBlockedMenu({ browser, act }: { browser: string; act: Act }) {
   return (
     <div className="menu">
       <div className="menu-stack">
-        <span className="menu-title">Vocify can't see your {browser} tabs</span>
+        <span className="menu-title">Shark can't see your {browser} tabs</span>
         <span className="menu-line">Allow it to call the contact you have open</span>
       </div>
       <div className="grow" />
-      <PrimaryActionButton title="Fix" help="Open Vocify to allow it" onClick={() => act({ name: "fixCrmAccess" })}>
+      <PrimaryActionButton title="Fix" help="Open Shark to allow it" onClick={() => act({ name: "fixCrmAccess" })}>
         <ArrowUpRight size={9} />
       </PrimaryActionButton>
     </div>
@@ -750,7 +750,7 @@ function OnScreenOffer({ onScreen, act }: { onScreen: OnScreenCall; act: Act }) 
       <div className="grow" />
       {copy.button &&
         (onScreen.state === "no_caller_id" ? (
-          <PrimaryActionButton title={copy.button} help="Verify a number in Vocify" onClick={() => act({ name: "openCalling" })}>
+          <PrimaryActionButton title={copy.button} help="Verify a number in Shark" onClick={() => act({ name: "openCalling" })}>
             <ArrowUpRight size={9} />
           </PrimaryActionButton>
         ) : (
@@ -985,7 +985,7 @@ export function OpenIsland({ state, act, compact = false, onPopupExtent }: { sta
         <div className="grow" />
         {state.turns.length > 0 && <CopyButton text={() => transcriptText(state.turns)} help="Copy the transcript" />}
         {state.liveHelp !== null && <LiveHelpToggle on={state.liveHelp} onClick={() => act({ name: "toggleLiveHelp" })} />}
-        <IconButton help="Open Vocify" onClick={() => act({ name: "openApp" })}>
+        <IconButton help="Open Shark" onClick={() => act({ name: "openApp" })}>
           <ArrowUpRight size={12} />
         </IconButton>
       </div>}
@@ -1106,7 +1106,7 @@ export function OpenIsland({ state, act, compact = false, onPopupExtent }: { sta
             <MenuRow icon={<Copy size={11} />} label={es ? "Copiar la transcripción" : "Copy the transcript"} selected={false} onPick={() => { void copyText(transcriptText(state.turns)); setMoreAnchor(null); }} />
           )}
           {state.liveHelp !== null && <MenuRow icon={<Sparkle size={11} />} label={es ? "Ayuda en vivo" : "Live help"} selected={state.liveHelp} onPick={() => act({ name: "toggleLiveHelp" })} />}
-          <MenuRow icon={<ArrowUpRight size={11} />} label={es ? "Abrir Vocify" : "Open Vocify"} selected={false} onPick={() => { act({ name: "openApp" }); setMoreAnchor(null); }} />
+          <MenuRow icon={<ArrowUpRight size={11} />} label={es ? "Abrir Shark" : "Open Shark"} selected={false} onPick={() => { act({ name: "openApp" }); setMoreAnchor(null); }} />
         </FloatMenu>
       )}
       {state.micSilent && !state.paused ? <MicSilentLine state={state} /> : state.callAudioLost && !state.paused ? <CallAudioLostLine /> : state.transcriptPaused && !state.paused ? <TranscriptPausedLine /> : <MicNoticeLine state={state} />}
@@ -1578,7 +1578,7 @@ function CallerIcon({ caller }: { caller: { name: string | null; icon?: string |
 }
 
 function VocifyMark({ style }: { style?: CSSProperties }) {
-  return <img className="mark" src="./icon.png" width={16} height={16} alt="Vocify" draggable={false} style={style} />;
+  return <img className="mark" src="./icon.png" width={16} height={16} alt="Shark" draggable={false} style={style} />;
 }
 
 function Spinner() {
@@ -1604,7 +1604,7 @@ function QuietRecordButton({ title, ready, besideCall = false, onClick }: { titl
       type="button"
       className="quiet-record"
       data-beside-call={besideCall}
-      title={ready ? "Records your mic as You and the call as Them" : "Opens Vocify to sign in"}
+      title={ready ? "Records your mic as You and the call as Them" : "Opens Shark to sign in"}
       onClick={(event) => {
         event.stopPropagation();
         onClick();
@@ -1747,7 +1747,7 @@ function TypeControl({ menu, language, reduceMotion, listOpen, onOpenList, onUnd
   }, [noteId, reduceMotion]);
 
   const title = menu.proposed
-    ? "Vocify chose this from the conversation. Pick another if it's wrong."
+    ? "Shark chose this from the conversation. Pick another if it's wrong."
     : menu.channel
       ? "The call or meeting, and its type: live help uses its playbook"
       : "The call type: live help uses its playbook";

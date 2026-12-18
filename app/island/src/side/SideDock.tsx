@@ -207,8 +207,8 @@ export function SideDock({ state, act }: { state: IslandState; act: Act }) {
             className="side-strip"
             data-axis={lying(edge) ? "h" : "v"}
             data-inline={inline}
-            title={open || inline ? "Close · drag to move it" : "Open Vocify · drag to move it"}
-            aria-label={open || inline ? "Close" : "Open Vocify"}
+            title={open || inline ? "Close · drag to move it" : "Open Shark · drag to move it"}
+            aria-label={open || inline ? "Close" : "Open Shark"}
             aria-expanded={open || inline}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
@@ -260,7 +260,7 @@ function PillFace({ state, act, open, inline, marker }: { state: IslandState; ac
           {mode.kind === "call" ? (
             <IconButton help="Skip this call" onClick={() => act({ name: "dismissCall" })}><Close size={11} /></IconButton>
           ) : (
-            <IconButton help="Open Vocify" onClick={() => act({ name: "openApp" })}><ArrowUpRight size={12} /></IconButton>
+            <IconButton help="Open Shark" onClick={() => act({ name: "openApp" })}><ArrowUpRight size={12} /></IconButton>
           )}
         </span>
       </>

@@ -434,7 +434,7 @@ export const interactions = [
   { name: "stop-button-stops", fixture: "recording-open-conversation", click: ".stop-button", expect: [{ name: "stop" }] },
   { name: "pause-button-pauses", fixture: "recording-open-conversation", click: ".circle-button", expect: [{ name: "togglePause" }] },
   { name: "live-help-toggle", fixture: "recording-open-conversation", click: ".live-help-toggle", expect: [{ name: "toggleLiveHelp" }] },
-  { name: "open-vocify", fixture: "recording-open-conversation", click: ".controls [aria-label=\"Open Vocify\"]", expect: [{ name: "openApp" }] },
+  { name: "open-vocify", fixture: "recording-open-conversation", click: ".controls [aria-label=\"Open Shark\"]", expect: [{ name: "openApp" }] },
   { name: "topbar-toggles", fixture: "recording-closed", click: ".topbar", expect: [{ name: "toggle" }] },
   // A mic picked from the list that "Change" opens; the first row follows the system's default again.
   { name: "pick-mic", fixture: "recording-open-mic-notice", before: [".mic-line .type-tag-button"], click: ".float-menu [role=option]:nth-of-type(2)", expect: [{ name: "pickMic", mic: { id: "mac", label: "MacBook Pro Microphone (Built-in)" } }] },

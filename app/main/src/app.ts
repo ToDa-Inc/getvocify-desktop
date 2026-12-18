@@ -171,9 +171,9 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
     void dialog
       .showMessageBox({
         type: "warning",
-        message: spanish ? "Vocify ha tenido que recargar varias veces seguidas." : "Vocify has had to reload several times in a row.",
+        message: spanish ? "Shark ha tenido que recargar varias veces seguidas." : "Shark has had to reload several times in a row.",
         detail: spanish ? "Reiniciarlo suele arreglarlo. Una grabación en curso se corta." : "Restarting usually fixes it. A recording in progress is cut.",
-        buttons: [spanish ? "Reiniciar Vocify" : "Restart Vocify", spanish ? "Seguir así" : "Keep going"],
+        buttons: [spanish ? "Reiniciar Shark" : "Restart Shark", spanish ? "Seguir así" : "Keep going"],
         defaultId: 1,
         cancelId: 1,
       })
@@ -852,6 +852,8 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
    * The Mac keeps a menu set ahead: there a click on the menu bar icon opens it.
    */
   const trayMenuOnOpen = platform === "win32";
+  // The app keeps its installed name (data folder, macOS permissions, updates); the About panel says what it is now.
+  app.setAboutPanelOptions({ applicationName: "Shark", applicationVersion: app.getVersion(), credits: "Shark, formerly Vocify" });
   const tray = createTray();
   /** What the menu shows, as last given to the tray: the menu is built again only when this changes. */
   let trayShown = "";
@@ -1535,7 +1537,7 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
     const choice = dialog.showMessageBoxSync({
       type: "warning",
       message: "A meeting is still recording",
-      detail: `What was transcribed so far stays on this ${platform === "darwin" ? "Mac" : "computer"} and is sent for review next time you open Vocify.`,
+      detail: `What was transcribed so far stays on this ${platform === "darwin" ? "Mac" : "computer"} and is sent for review next time you open Shark.`,
       buttons: ["Keep recording", "Quit"],
       defaultId: 0,
       cancelId: 0,
@@ -1554,7 +1556,7 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
       height: 520,
       x: 40,
       y: 120,
-      title: "Vocify demo: call detection",
+      title: "Shark demo: call detection",
       backgroundColor: "#16171a",
       webPreferences: { preload: join(here, "controls-preload.cjs"), contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
@@ -1613,7 +1615,7 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
       const es = controller.state.language === "es";
       // Kept in a variable: a notice that is garbage-collected before it is clicked is never clicked.
       updateNotice = new Notification({
-        title: es ? "Nueva versión de Vocify lista" : "New Vocify version ready",
+        title: es ? "Nueva versión de Shark lista" : "New Shark version ready",
         body: es ? `Reinicia para actualizar a ${version}.` : `Restart to update to ${version}.`,
       });
       updateNotice.on("click", restart);
@@ -1631,7 +1633,7 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
     const image = nativeImage.createFromPath(join(here, "../assets", platform === "darwin" ? "trayTemplate.png" : "tray.png"));
     if (image.isEmpty()) return null;
     const tray = new Tray(image);
-    tray.setToolTip("Vocify");
+    tray.setToolTip("Shark");
     tray.on("click", () => dashboard.show());
     // With no menu given to it, the tray says it was right-clicked: the menu is built now, from the state as it is.
     if (trayMenuOnOpen) tray.on("right-click", () => openTrayMenu(tray));
@@ -1704,7 +1706,7 @@ export async function startApp(options: AppOptions): Promise<AppHandle> {
     const update = updater?.state();
     const items = trayItems(
       state,
-      `Vocify ${app.getVersion()} · ${dashboardHost}`,
+      `Shark ${app.getVersion()} · ${dashboardHost}`,
       microphoneLabel(systemPreferences.getMediaAccessStatus("microphone")),
       update?.state === "ready" ? update.next : null,
     );

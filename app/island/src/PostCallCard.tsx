@@ -228,7 +228,7 @@ export function PostCallCard({ postCall, act, onPopupExtent }: { postCall: PostC
 
   const send = (type: string, details?: Record<string, unknown>) => act({ name: "postCall", type, details });
   // A call nobody answered has nothing to review in Vocify.
-  const review = postCall.noAnswer ? null : <TextAction title="Review in Vocify" arrow onClick={() => send("review")} />;
+  const review = postCall.noAnswer ? null : <TextAction title="Review in Shark" arrow onClick={() => send("review")} />;
   const saveButton = (
     <button type="button" className="primary-action" disabled={!canSave} title={`Writes the ticked changes, the new tasks and the note to ${crm}`} onClick={approve}>
       <Check size={9} />
@@ -483,7 +483,7 @@ export function PostCallCard({ postCall, act, onPopupExtent }: { postCall: PostC
                     {postCall.email.preview && <div className="email-preview">{postCall.email.preview}</div>}
                   </div>
                   <div className="postcall-actions" style={{ height: L.actions }}>
-                    <button type="button" className="primary-action" title="Opens the email in Vocify to send it" onClick={() => send("openEmail")}>
+                    <button type="button" className="primary-action" title="Opens the email in Shark to send it" onClick={() => send("openEmail")}>
                       <ArrowUpRight size={9} stroke={2.6} />
                       <span>Open draft</span>
                     </button>
@@ -523,7 +523,7 @@ export function PostCallCard({ postCall, act, onPopupExtent }: { postCall: PostC
                 saveButton
               ) : null}
               <div className="grow" />
-              <TextAction title="Open in Vocify" arrow onClick={() => send("openNotes")} />
+              <TextAction title="Open in Shark" arrow onClick={() => send("openNotes")} />
             </div>
           </>
         )}
@@ -655,7 +655,7 @@ function ChangeRow({ change, shown, kept, open, toggle, toggleOptions, editable,
   const hasOptions = change.options.length > 0;
   return (
     <div className="change-row">
-      <button type="button" className="change-toggle" title={kept ? (change.check ? "Vocify was less sure of this one. Untick to leave it out" : "Untick to leave it out") : "Tick to write it"} aria-label={change.label} aria-pressed={kept} onClick={toggle}>
+      <button type="button" className="change-toggle" title={kept ? (change.check ? "Shark was less sure of this one. Untick to leave it out" : "Untick to leave it out") : "Tick to write it"} aria-label={change.label} aria-pressed={kept} onClick={toggle}>
         <span className="tick" data-kept={kept}>{kept && <Check size={7.5} stroke={4} />}</span>
         <span className="change-label" style={{ width: L.label }}>{change.label}</span>
       </button>
@@ -663,7 +663,7 @@ function ChangeRow({ change, shown, kept, open, toggle, toggleOptions, editable,
         ref={value}
         className="change-value"
         data-open={open}
-        title={hasOptions ? (change.multiple ? "Pick one or more" : "Pick another value") : editable ? "Edit the text" : "Edit it in Vocify"}
+        title={hasOptions ? (change.multiple ? "Pick one or more" : "Pick another value") : editable ? "Edit the text" : "Edit it in Shark"}
         onMouseEnter={editable && !hasOptions ? keyboardOver : undefined}
         // On the press, before the text box opens: the keyboard is the island's by the time the caret goes in.
         onMouseDown={editable && !hasOptions ? keyboardNow : undefined}

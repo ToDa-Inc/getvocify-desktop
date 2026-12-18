@@ -73,7 +73,7 @@ export class DashboardHost {
       minWidth: FULL_MIN_SIZE.width,
       minHeight: FULL_MIN_SIZE.height,
       show: false,
-      title: "Vocify",
+      title: "Shark",
       icon: this.options.icon,
       backgroundColor: "#f7f4ee",
       autoHideMenuBar: true,

@@ -116,7 +116,7 @@ export function startUpdater(options: UpdaterOptions): Updater {
     after(RESTART_GIVE_UP_MS, () => {
       if (downloaded !== version) return;
       log(`update: still running ${RESTART_GIVE_UP_MS / 1000} s after restarting into ${version}`);
-      installFailed(`Vocify could not restart into ${version}. Quit Vocify and open it again to install it.`);
+      installFailed(`Shark could not restart into ${version}. Quit Shark and open it again to install it.`);
     });
     return true;
   };

@@ -17,7 +17,7 @@ export function trayItems(
     // Which build and which dashboard this is: the first thing to know when something looks out of date.
     { id: "about", label: about, enabled: false },
     { id: "separator" },
-    { id: "open", label: "Open Vocify", enabled: true },
+    { id: "open", label: "Open Shark", enabled: true },
     { id: "separator" },
     // Whether the app may use the microphone, and the one place to change it.
     { id: "microphone", label: `Microphone: ${microphone}`, enabled: false },
@@ -28,7 +28,7 @@ export function trayItems(
     updateReady
       ? { id: "install", label: `Restart to update to ${updateReady}`, enabled: !recording }
       : { id: "update", label: "Check for updates", enabled: true },
-    { id: "quit", label: "Quit Vocify", enabled: true },
+    { id: "quit", label: "Quit Shark", enabled: true },
   ];
 }
 

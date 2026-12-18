@@ -309,7 +309,7 @@ export const sayFixtures = [
   { name: "say-panel-opens", state: recording(sayView([S_READ])), steps: [PASOS], expect: { ...SAY, say: { panel: true, tab: "Pasos", typeChip: true, rows: 8 } } },
   { name: "say-panel-closes", state: recording(sayView([S_READ])), steps: [PASOS, PASOS], expect: { ...SAY, say: { panel: false, tab: null } } },
   { name: "say-find-row", state: recording(sayView([S_READ])), steps: [PASOS], expect: { ...SAY, say: { chips: 0, findCount: "2/4" } } },
-  { name: "say-more-menu", state: recording(sayView([S_READ])), steps: [MORE], expect: { ...SAY, say: { menu: ["Copiar la transcripción", "Ayuda en vivo", "Abrir Vocify"] } } },
+  { name: "say-more-menu", state: recording(sayView([S_READ])), steps: [MORE], expect: { ...SAY, say: { menu: ["Copiar la transcripción", "Ayuda en vivo", "Abrir Shark"] } } },
   { name: "say-dialled", state: recording(sayView([S_QUOTE]), { dial: S_DIAL }), expect: { ...SAY, say: { controls: ["Mute", "Keypad", "Hang up", "Más"], panel: false } } },
   { name: "say-dialled-keypad", state: recording(sayView([S_QUOTE]), { dial: S_DIAL, keypadOpen: true }), expect: { ...SAY, keypad: true, say: { controls: ["Mute", "Hide keypad", "Hang up", "Más"] } } },
   { name: "say-read", state: recording(sayView([S_READ])), expect: { ...SAY, say: { cards: 1, why: S_READ.read, kinds: [""], text: S_READ.answer, pile: 0 } } },
@@ -419,7 +419,7 @@ sayFixtures.push(
   { name: "side-top-closed", side: true, state: recording(sayView([S_HUBSPOT]), { expanded: false, placement: "side", pill: { edge: "top", at: 0.5 } }), expect: { ...STAGE, side: PILL("recording", { strip: { width: 104, height: 40, edge: "top", gap: 12 }, marker: true }) } },
   { name: "side-bottom-open", side: true, state: recording(sayView([S_HUBSPOT]), { placement: "side", pill: { edge: "bottom", at: 0.2 } }), expect: { ...STAGE, side: PILL("recording", { strip: { width: 104, height: 40, edge: "bottom", gap: 12 }, open: true, view: true, panel: "above", inside: true }) } },
   // Low on the screen the window cannot grow: the menu at the foot opens upward, whole on the screen.
-  { name: "side-bottom-more", side: true, state: recording(sayView([S_HUBSPOT]), { placement: "side", pill: { edge: "bottom", at: 0.2 } }), steps: [MORE], expect: { ...STAGE, side: PILL("recording", { strip: { width: 104, height: 40, edge: "bottom", gap: 12 }, open: true, view: true, panel: "above", inside: true }), say: { menu: ["Copiar la transcripción", "Ayuda en vivo", "Abrir Vocify"] }, menuInside: true } },
+  { name: "side-bottom-more", side: true, state: recording(sayView([S_HUBSPOT]), { placement: "side", pill: { edge: "bottom", at: 0.2 } }), steps: [MORE], expect: { ...STAGE, side: PILL("recording", { strip: { width: 104, height: 40, edge: "bottom", gap: 12 }, open: true, view: true, panel: "above", inside: true }), say: { menu: ["Copiar la transcripción", "Ayuda en vivo", "Abrir Shark"] }, menuInside: true } },
   // Not recording, it is still the pill: the notch's icon (the Vocify mark at rest, the caller's app on a detected call).
   { name: "side-idle", side: true, state: { ...recording(null, { placement: "side" }), mode: { kind: "idle" }, expanded: false }, expect: { ...STAGE, side: PILL("idle") } },
   { name: "side-idle-open", side: true, state: { ...recording(null, { placement: "side" }), mode: { kind: "idle" }, expanded: true }, expect: { ...STAGE, side: PILL("idle", { strip: { ...STRIP, height: 148 }, action: "record-dot", glyph: true }) } },

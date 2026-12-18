@@ -35,7 +35,7 @@ function template(i) {
   return [
     { label: `Vocify 0.4.${i} · app.getvocify.com`, enabled: false },
     { type: "separator" },
-    { label: "Open Vocify", click: () => {} },
+    { label: "Open Shark", click: () => {} },
     { label: i % 2 ? "Stop recording" : "Record", click: () => {} },
     { label: "Microphone", submenu: mics },
     { label: "Microphone access: allowed", enabled: false },

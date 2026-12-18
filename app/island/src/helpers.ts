@@ -58,7 +58,7 @@ export function finishLine(finish: Finish | null): string {
     case "stopping":
       return "Finishing the transcript";
     case "uploading":
-      return "Sending the call to Vocify";
+      return "Sending the call to Shark";
     case "failed":
       return finish.message ?? "Couldn't send the call";
     case "skipped":

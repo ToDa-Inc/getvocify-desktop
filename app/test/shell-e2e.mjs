@@ -165,7 +165,7 @@ app.whenReady().then(async () => {
 
     // --- the dashboard may be opened and closed on its own
     dashboard.show();
-    check(await until(() => dashboard.visible, 5000, "dashboard visible"), "Open Vocify shows the dashboard");
+    check(await until(() => dashboard.visible, 5000, "dashboard visible"), "Open Shark shows the dashboard");
     handle.quit();
   } catch (error) {
     failures.push(`threw: ${error instanceof Error ? error.stack : String(error)}`);

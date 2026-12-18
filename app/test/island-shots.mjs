@@ -170,7 +170,7 @@ const measure = (win, fixture) => win.webContents.executeJavaScript(`(() => {
         marker: !!document.querySelector('.side-strip .help-marker'),
         panel: where,
         inside: panel ? panel.left >= 0 && panel.top >= 0 && panel.right <= innerWidth && panel.bottom <= innerHeight : null,
-        glyph: !!document.querySelector('.side-strip .pill-glyph')?.querySelector('svg, img'),
+        glyph: !!document.querySelector('.side-strip .pill-glyph')?.querySelector('svg, img, .mark'),
         action: action ? action.className.baseVal ?? action.className : null,
       };
     })(),

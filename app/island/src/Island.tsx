@@ -204,7 +204,7 @@ export function LeftEar({ state, open, lifted }: { state: IslandState; open: boo
       // Calls the dashboard is still finishing: the closed island says so where the mark is (a spinner, or what needs the rep).
       const jobs = open ? null : jobsIndicator(state);
       if (jobs) return jobs.need > 0 ? <PendingBadge count={jobs.need} /> : <Spinner />;
-      return <VocifyMark style={{ opacity: lifted || open ? 1 : 0.85 }} />;
+      return <SharkMark style={{ opacity: lifted || open ? 1 : 0.85 }} />;
     }
     case "dialConfirm":
     case "dialing":
@@ -212,11 +212,11 @@ export function LeftEar({ state, open, lifted }: { state: IslandState; open: boo
     case "phoneCall":
       return <Phone size={11} style={{ color: mode.failed ? "var(--secondary)" : "var(--beige)" }} />;
     case "postCall": {
-      if (open) return <VocifyMark />;
+      if (open) return <SharkMark />;
       const stage = state.postCall?.stage;
       if (stage === "writing" || stage === "applying") return <Spinner />;
       if (stage === "done") return <Check size={11} stroke={3.4} style={{ color: "var(--beige)" }} />;
-      return <VocifyMark />;
+      return <SharkMark />;
     }
   }
 }
@@ -1577,8 +1577,8 @@ function CallerIcon({ caller }: { caller: { name: string | null; icon?: string |
   );
 }
 
-function VocifyMark({ style }: { style?: CSSProperties }) {
-  return <img className="mark" src="./icon.png" width={16} height={16} alt="Shark" draggable={false} style={style} />;
+function SharkMark({ style }: { style?: CSSProperties }) {
+  return <span className="mark mark-fin" role="img" aria-label="Shark" style={style} />;
 }
 
 function Spinner() {
